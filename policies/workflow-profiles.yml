@@ -1,0 +1,158 @@
+version: 1
+
+profiles:
+
+  trivial:
+    description: Low-risk, narrowly scoped changes.
+
+    applicability:
+      examples:
+        - Documentation corrections
+        - Typographical fixes
+        - Minor configuration corrections
+      requires_risk_assessment: true
+
+    stages:
+      discovery:
+        required: true
+        require_alignment: true
+
+      specification:
+        required: false
+        require_agent_review: false
+        require_human_approval: false
+
+      implementation_plan:
+        required: false
+        require_agent_review: false
+        require_human_approval: false
+
+      task_generation:
+        required: false
+
+      test_plan:
+        required: false
+        require_agent_review: false
+        require_human_approval: false
+
+      implementation:
+        require_approved_readiness: false
+        require_ticket_tracking: false
+        require_tests: true
+
+      code_review:
+        required: false
+        prefer_independent_reviewer: false
+
+      human_validation:
+        required: false
+
+      implementation_report:
+        required: true
+
+  standard:
+    description: Normal product and engineering changes.
+
+    applicability:
+      examples:
+        - New features
+        - API changes
+        - Database changes
+        - UI enhancements
+        - Integration development
+      requires_risk_assessment: true
+
+    stages:
+      discovery:
+        required: true
+        require_alignment: true
+
+      specification:
+        required: true
+        require_agent_review: true
+        require_human_approval: true
+
+      implementation_plan:
+        required: true
+        require_agent_review: true
+        require_human_approval: true
+
+      task_generation:
+        required: true
+
+      test_plan:
+        required: true
+        require_agent_review: true
+        require_human_approval: true
+
+      implementation:
+        require_approved_readiness: true
+        require_ticket_tracking: true
+        require_tests: true
+
+      code_review:
+        required: true
+        prefer_independent_reviewer: true
+
+      human_validation:
+        required: true
+
+      implementation_report:
+        required: true
+
+  high_impact:
+    description: Changes with significant security, architectural, operational, or business impact.
+
+    applicability:
+      examples:
+        - Authentication and authorization changes
+        - Security-sensitive modifications
+        - Major data migrations
+        - Breaking API changes
+        - Infrastructure changes
+        - Major architectural changes
+      requires_risk_assessment: true
+
+    stages:
+      discovery:
+        required: true
+        require_alignment: true
+
+      specification:
+        required: true
+        require_agent_review: true
+        require_human_approval: true
+
+      implementation_plan:
+        required: true
+        require_agent_review: true
+        require_human_approval: true
+
+      task_generation:
+        required: true
+
+      test_plan:
+        required: true
+        require_agent_review: true
+        require_human_approval: true
+
+      implementation:
+        require_approved_readiness: true
+        require_ticket_tracking: true
+        require_tests: true
+
+      code_review:
+        required: true
+        prefer_independent_reviewer: true
+
+      human_validation:
+        required: true
+
+      implementation_report:
+        required: true
+
+    additional_controls:
+      require_security_review_when_applicable: true
+      require_impact_analysis: true
+      require_rollback_plan_when_applicable: true
+      require_explicit_human_release_authorization: true

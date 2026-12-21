@@ -1,0 +1,41 @@
+
+{
+  "name": "nodeweave",
+  "version": "0.1.0",
+  "description": "An open, agent-agnostic framework for human-governed Agentic SDLC.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "nodeweave": "./dist/cli.js"
+  },
+  "files": [
+    "dist/",
+    "templates/",
+    "policies/",
+    "schemas/",
+    "skills/",
+    "adapters/",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/cli.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "commander": "^14.0.0",
+    "yaml": "^2.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}

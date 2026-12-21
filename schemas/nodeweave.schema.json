@@ -1,0 +1,334 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nodeweave.dev/schemas/nodeweave.schema.json",
+  "title": "NodeWeave Configuration",
+  "description": "Configuration for a NodeWeave-enabled software project.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "project",
+    "workflow",
+    "agents",
+    "artifacts",
+    "numbering",
+    "skills",
+    "documentation"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type"],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["greenfield", "brownfield"]
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "framework": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "methodology": {
+          "type": "string",
+          "enum": ["standard"]
+        }
+      }
+    },
+    "workflow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile"],
+      "properties": {
+        "profile": {
+          "type": "string",
+          "enum": ["trivial", "standard", "high_impact"]
+        },
+        "discovery": {
+          "$ref": "#/$defs/discovery"
+        },
+        "specification": {
+          "$ref": "#/$defs/approvalStage"
+        },
+        "implementation_plan": {
+          "$ref": "#/$defs/approvalStage"
+        },
+        "task_generation": {
+          "$ref": "#/$defs/requiredStage"
+        },
+        "test_plan": {
+          "$ref": "#/$defs/approvalStage"
+        },
+        "implementation": {
+          "$ref": "#/$defs/implementation"
+        },
+        "code_review": {
+          "$ref": "#/$defs/codeReview"
+        },
+        "human_validation": {
+          "$ref": "#/$defs/requiredStage"
+        },
+        "implementation_report": {
+          "$ref": "#/$defs/requiredStage"
+        }
+      }
+    },
+    "agents": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "primary": {
+          "type": "string"
+        },
+        "reviewer": {
+          "type": "string"
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root", "directories", "decisions"],
+      "properties": {
+        "root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "directories": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "change_requests",
+            "agent_backlog",
+            "specifications",
+            "plans",
+            "tasks",
+            "test_plans",
+            "reviews",
+            "approvals",
+            "reports"
+          ],
+          "properties": {
+            "change_requests": {
+              "$ref": "#/$defs/path"
+            },
+            "agent_backlog": {
+              "$ref": "#/$defs/path"
+            },
+            "specifications": {
+              "$ref": "#/$defs/path"
+            },
+            "plans": {
+              "$ref": "#/$defs/path"
+            },
+            "tasks": {
+              "$ref": "#/$defs/path"
+            },
+            "test_plans": {
+              "$ref": "#/$defs/path"
+            },
+            "reviews": {
+              "$ref": "#/$defs/path"
+            },
+            "approvals": {
+              "$ref": "#/$defs/path"
+            },
+            "reports": {
+              "$ref": "#/$defs/path"
+            }
+          }
+        },
+        "decisions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["root", "prefix"],
+          "properties": {
+            "root": {
+              "$ref": "#/$defs/path"
+            },
+            "prefix": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9-]*$"
+            }
+          }
+        }
+      }
+    },
+    "numbering": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "change_request",
+        "agent_backlog",
+        "specification",
+        "plan",
+        "task",
+        "test_plan",
+        "review",
+        "approval",
+        "report",
+        "decision"
+      ],
+      "properties": {
+        "change_request": {
+          "$ref": "#/$defs/prefix"
+        },
+        "agent_backlog": {
+          "$ref": "#/$defs/prefix"
+        },
+        "specification": {
+          "$ref": "#/$defs/prefix"
+        },
+        "plan": {
+          "$ref": "#/$defs/prefix"
+        },
+        "task": {
+          "$ref": "#/$defs/prefix"
+        },
+        "test_plan": {
+          "$ref": "#/$defs/prefix"
+        },
+        "review": {
+          "$ref": "#/$defs/prefix"
+        },
+        "approval": {
+          "$ref": "#/$defs/prefix"
+        },
+        "report": {
+          "$ref": "#/$defs/prefix"
+        },
+        "decision": {
+          "$ref": "#/$defs/prefix"
+        }
+      }
+    },
+    "skills": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "installation"],
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": ["nodeweave"]
+        },
+        "installation": {
+          "type": "string",
+          "enum": ["copy"]
+        }
+      }
+    },
+    "documentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "project_rules",
+        "agent_rules",
+        "product",
+        "design",
+        "architecture"
+      ],
+      "properties": {
+        "project_rules": {
+          "$ref": "#/$defs/path"
+        },
+        "agent_rules": {
+          "$ref": "#/$defs/path"
+        },
+        "product": {
+          "$ref": "#/$defs/path"
+        },
+        "design": {
+          "$ref": "#/$defs/path"
+        },
+        "architecture": {
+          "$ref": "#/$defs/path"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prefix": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9-]*$"
+    },
+    "requiredStage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "discovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "require_alignment": {
+          "type": "boolean"
+        },
+        "review_project_context": {
+          "type": "boolean"
+        }
+      }
+    },
+    "approvalStage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "require_agent_review": {
+          "type": "boolean"
+        },
+        "require_human_approval": {
+          "type": "boolean"
+        }
+      }
+    },
+    "implementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "require_approved_readiness": {
+          "type": "boolean"
+        },
+        "require_ticket_tracking": {
+          "type": "boolean"
+        },
+        "require_tests": {
+          "type": "boolean"
+        }
+      }
+    },
+    "codeReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "prefer_independent_reviewer": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

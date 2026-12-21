@@ -1,0 +1,747 @@
+import {
+  existsSync,
+  readFileSync,
+  readdirSync,
+  statSync
+} from "node:fs";
+import { join, relative, basename } from "node:path";
+import { parse } from "yaml";
+
+export interface ArtifactIssue {
+  file: string;
+  message: string;
+}
+
+export interface ArtifactValidationResult {
+  valid: boolean;
+  checked: number;
+  issues: ArtifactIssue[];
+}
+
+interface ArtifactDefinition {
+  directory: string;
+  prefix: string;
+  statuses: string[];
+}
+
+interface ArtifactMetadata {
+  id?: string;
+  title?: string;
+  status?: string;
+  created_at?: string;
+  updated_at?: string;
+  created?: string;
+  updated?: string;
+  version?: number;
+  artifact_type?: string;
+  artifact_id?: string;
+  artifact_version?: number;
+  approver?: string;
+}
+
+interface ArtifactRecord {
+  id: string;
+  file: string;
+  status: string;
+  version: number;
+  content: string;
+  artifactType?: string;
+  artifactId?: string;
+  artifactVersion?: number;
+  approver?: string;
+}
+
+const ARTIFACTS: ArtifactDefinition[] = [
+  {
+    directory: "sdlc/registry/change-requests",
+    prefix: "CR",
+    statuses: ["open", "in_progress", "closed"]
+  },
+  {
+    directory: "sdlc/registry/agent-backlog",
+    prefix: "AB",
+    statuses: ["open", "accepted", "closed", "rejected"]
+  },
+  {
+    directory: "sdlc/specifications",
+    prefix: "SPEC",
+    statuses: [
+      "draft",
+      "in_review",
+      "changes_requested",
+      "approved",
+      "superseded",
+      "rejected"
+    ]
+  },
+  {
+    directory: "sdlc/plans",
+    prefix: "PLAN",
+    statuses: ["draft", "in_review", "approved", "superseded"]
+  },
+  {
+    directory: "sdlc/tasks",
+    prefix: "TASK",
+    statuses: [
+      "todo",
+      "in_progress",
+      "blocked",
+      "in_review",
+      "completed",
+      "cancelled"
+    ]
+  },
+  {
+    directory: "sdlc/test-plans",
+    prefix: "TEST-PLAN",
+    statuses: ["draft", "in_review", "approved", "superseded"]
+  },
+  {
+    directory: "sdlc/reviews",
+    prefix: "REVIEW",
+    statuses: ["in_progress", "completed"]
+  },
+  {
+    directory: "sdlc/approvals",
+    prefix: "APPROVAL",
+    statuses: ["pending", "approved", "rejected", "changes_requested"]
+  },
+  {
+    directory: "sdlc/reports",
+    prefix: "REPORT",
+    statuses: ["draft", "final"]
+  },
+  {
+    directory: "docs/decisions",
+    prefix: "PDR",
+    statuses: ["proposed", "accepted", "rejected", "superseded"]
+  }
+];
+
+const ID_PATTERN =
+  /\b(?:CR|AB|SPEC|PLAN|TASK|TEST-PLAN|PDR|REPORT|REVIEW|APPROVAL)-\d{4,}\b/g;
+
+const ARTIFACT_TYPE_PREFIXES: Record<string, string> = {
+  change_request: "CR",
+  agent_backlog_item: "AB",
+  specification: "SPEC",
+  implementation_plan: "PLAN",
+  task: "TASK",
+  test_plan: "TEST-PLAN",
+  review: "REVIEW",
+  approval: "APPROVAL",
+  implementation_report: "REPORT",
+  project_decision_record: "PDR"
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value)
+  );
+}
+
+function findMarkdownFiles(directory: string): string[] {
+  if (!existsSync(directory)) {
+    return [];
+  }
+
+  const files: string[] = [];
+
+  for (const entry of readdirSync(directory)) {
+    const fullPath = join(directory, entry);
+    const stats = statSync(fullPath);
+
+    if (stats.isDirectory()) {
+      files.push(...findMarkdownFiles(fullPath));
+    } else if (
+      stats.isFile() &&
+      entry.toLowerCase().endsWith(".md") &&
+      entry.toLowerCase() !== "index.md"
+    ) {
+      files.push(fullPath);
+    }
+  }
+
+  return files;
+}
+
+function readFrontmatter(
+  content: string
+): { metadata: unknown; body: string } | null {
+  const normalized = content.replace(/^\uFEFF/, "");
+
+  const match = normalized.match(
+    /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/
+  );
+
+  if (!match) {
+    return null;
+  }
+
+  try {
+    return {
+      metadata: parse(match[1]),
+      body: normalized.slice(match[0].length)
+    };
+  } catch {
+    return null;
+  }
+}
+
+function validateDate(value: unknown): boolean {
+  if (typeof value !== "string") {
+    return false;
+  }
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const date = new Date(`${value}T00:00:00Z`);
+
+  return (
+    !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0, 10) === value
+  );
+}
+
+function validateArtifactFile(
+  file: string,
+  definition: ArtifactDefinition,
+  projectDirectory: string
+): {
+  record?: ArtifactRecord;
+  issues: ArtifactIssue[];
+} {
+  const issues: ArtifactIssue[] = [];
+  const content = readFileSync(file, "utf8");
+  const parsed = readFrontmatter(content);
+  const displayFile = relative(projectDirectory, file);
+
+  if (!parsed) {
+    return {
+      issues: [{
+        file: displayFile,
+        message: "Missing or invalid YAML frontmatter."
+      }]
+    };
+  }
+
+  if (!isRecord(parsed.metadata)) {
+    return {
+      issues: [{
+        file: displayFile,
+        message: "Frontmatter must contain a YAML object."
+      }]
+    };
+  }
+
+  const metadata = parsed.metadata as ArtifactMetadata;
+  const filename = basename(file, ".md");
+
+  const expectedId = new RegExp(
+    `^${definition.prefix}-\\d{4,}$`
+  );
+
+  if (typeof metadata.id !== "string" || !metadata.id.trim()) {
+    issues.push({
+      file: displayFile,
+      message: "Missing required metadata field: id."
+    });
+  } else {
+    if (!expectedId.test(metadata.id)) {
+      issues.push({
+        file: displayFile,
+        message: `ID must use the ${definition.prefix}-NNNN format.`
+      });
+    }
+
+    if (filename !== metadata.id) {
+      issues.push({
+        file: displayFile,
+        message: `Filename must be ${metadata.id}.md to match its ID.`
+      });
+    }
+  }
+
+  if (typeof metadata.title !== "string" || !metadata.title.trim()) {
+    issues.push({
+      file: displayFile,
+      message: "Missing required metadata field: title."
+    });
+  }
+
+  if (
+    typeof metadata.status !== "string" ||
+    !definition.statuses.includes(metadata.status)
+  ) {
+    issues.push({
+      file: displayFile,
+      message: `Invalid status. Allowed values: ${definition.statuses.join(", ")}.`
+    });
+  }
+
+  const createdDate =
+    definition.prefix === "APPROVAL"
+      ? metadata.created
+      : metadata.created_at;
+
+  const updatedDate =
+    definition.prefix === "APPROVAL"
+      ? metadata.updated
+      : metadata.updated_at;
+
+  const createdField =
+    definition.prefix === "APPROVAL" ? "created" : "created_at";
+
+  const updatedField =
+    definition.prefix === "APPROVAL" ? "updated" : "updated_at";
+
+  if (!validateDate(createdDate)) {
+    issues.push({
+      file: displayFile,
+      message: `${createdField} must be a valid YYYY-MM-DD date.`
+    });
+  }
+
+  if (!validateDate(updatedDate)) {
+    issues.push({
+      file: displayFile,
+      message: `${updatedField} must be a valid YYYY-MM-DD date.`
+    });
+  }
+
+  if (
+    typeof createdDate === "string" &&
+    typeof updatedDate === "string" &&
+    validateDate(createdDate) &&
+    validateDate(updatedDate) &&
+    updatedDate < createdDate
+  ) {
+    issues.push({
+      file: displayFile,
+      message: "Updated date cannot be earlier than created date."
+    });
+  }
+
+  if (
+    typeof metadata.version !== "number" ||
+    !Number.isInteger(metadata.version) ||
+    metadata.version < 1
+  ) {
+    issues.push({
+      file: displayFile,
+      message: "version must be a positive integer."
+    });
+  }
+
+  if (
+    typeof metadata.id !== "string" ||
+    typeof metadata.status !== "string"
+  ) {
+    return { issues };
+  }
+
+  return {
+    record: {
+      id: metadata.id,
+      file: displayFile,
+      status: metadata.status,
+      version:
+        typeof metadata.version === "number" &&
+        Number.isInteger(metadata.version) &&
+        metadata.version >= 1
+          ? metadata.version
+          : 0,
+      content: parsed.body,
+      artifactType:
+        typeof metadata.artifact_type === "string"
+          ? metadata.artifact_type
+          : undefined,
+      artifactId:
+        typeof metadata.artifact_id === "string"
+          ? metadata.artifact_id
+          : undefined,
+      artifactVersion:
+        typeof metadata.artifact_version === "number"
+          ? metadata.artifact_version
+          : undefined,
+      approver:
+        typeof metadata.approver === "string"
+          ? metadata.approver
+          : undefined
+    },
+    issues
+  };
+}
+
+function validateRegistry(
+  projectDirectory: string,
+  definition: ArtifactDefinition,
+  records: ArtifactRecord[]
+): ArtifactIssue[] {
+  const issues: ArtifactIssue[] = [];
+
+  const indexPath = join(
+    projectDirectory,
+    definition.directory,
+    "index.yml"
+  );
+
+  const displayIndex = relative(projectDirectory, indexPath);
+
+  if (!existsSync(indexPath)) {
+    issues.push({
+      file: displayIndex,
+      message: "Registry index is missing."
+    });
+    return issues;
+  }
+
+  let index: unknown;
+
+  try {
+    index = parse(readFileSync(indexPath, "utf8"));
+  } catch (error) {
+    issues.push({
+      file: displayIndex,
+      message: `Invalid YAML: ${
+        error instanceof Error ? error.message : String(error)
+      }`
+    });
+    return issues;
+  }
+
+  if (
+    !isRecord(index) ||
+    index.version !== 1 ||
+    !Array.isArray(index.items)
+  ) {
+    issues.push({
+      file: displayIndex,
+      message: "Index must contain version: 1 and an items array."
+    });
+    return issues;
+  }
+
+  const indexedIds = new Set<string>();
+  const actualById = new Map<string, ArtifactRecord>();
+
+  for (const record of records) {
+    if (!actualById.has(record.id)) {
+      actualById.set(record.id, record);
+    }
+  }
+
+  for (const item of index.items) {
+    if (!isRecord(item)) {
+      issues.push({
+        file: displayIndex,
+        message: "Each index item must be an object."
+      });
+      continue;
+    }
+
+    if (
+      typeof item.id !== "string" ||
+      typeof item.file !== "string" ||
+      typeof item.status !== "string"
+    ) {
+      issues.push({
+        file: displayIndex,
+        message: "Each index item requires id, file, and status."
+      });
+      continue;
+    }
+
+    if (indexedIds.has(item.id)) {
+      issues.push({
+        file: displayIndex,
+        message: `Duplicate index entry: ${item.id}.`
+      });
+      continue;
+    }
+
+    indexedIds.add(item.id);
+
+    const actual = actualById.get(item.id);
+
+    if (!actual) {
+      issues.push({
+        file: displayIndex,
+        message: `Index entry ${item.id} has no matching artifact file.`
+      });
+      continue;
+    }
+
+    if (item.file !== basename(actual.file)) {
+      issues.push({
+        file: displayIndex,
+        message: `Incorrect filename for ${item.id}; expected ${basename(actual.file)}.`
+      });
+    }
+
+    if (item.status !== actual.status) {
+      issues.push({
+        file: displayIndex,
+        message: `Status mismatch for ${item.id}; index says ${item.status}, artifact says ${actual.status}.`
+      });
+    }
+  }
+
+  for (const record of records) {
+    if (!indexedIds.has(record.id)) {
+      issues.push({
+        file: record.file,
+        message: `Artifact ${record.id} is missing from its registry index.`
+      });
+    }
+  }
+
+  return issues;
+}
+
+function extractApprovalField(
+  section: string,
+  field: string
+): string | null {
+  const escaped = field.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  const match = section.match(
+    new RegExp(`\\*\\*${escaped}:\\*\\*\\s*([^\\r\\n]+)`, "i")
+  );
+
+  if (!match) {
+    return null;
+  }
+
+  const value = match[1].trim();
+
+  if (
+    !value ||
+    value === "-" ||
+    /^\[.*\]$/.test(value) ||
+    /^YYYY-MM-DD$/i.test(value)
+  ) {
+    return null;
+  }
+
+  return value;
+}
+
+function validateApprovals(
+  approvals: ArtifactRecord[],
+  recordsById: Map<string, ArtifactRecord>
+): ArtifactIssue[] {
+  const issues: ArtifactIssue[] = [];
+
+  for (const approval of approvals) {
+    const addIssue = (message: string) => {
+      issues.push({
+        file: approval.file,
+        message
+      });
+    };
+
+    const prefix = approval.artifactType
+      ? ARTIFACT_TYPE_PREFIXES[approval.artifactType]
+      : undefined;
+
+    if (!prefix) {
+      addIssue(
+        "Invalid or missing artifact_type in approval metadata."
+      );
+      continue;
+    }
+
+    if (
+      !approval.artifactId ||
+      !approval.artifactId.startsWith(`${prefix}-`)
+    ) {
+      addIssue(
+        `artifact_id must use the ${prefix}-NNNN format for artifact_type ${approval.artifactType}.`
+      );
+      continue;
+    }
+
+    if (
+      typeof approval.artifactVersion !== "number" ||
+      !Number.isInteger(approval.artifactVersion) ||
+      approval.artifactVersion < 1
+    ) {
+      addIssue(
+        "artifact_version must be a positive integer."
+      );
+      continue;
+    }
+
+    const target = recordsById.get(approval.artifactId);
+
+    if (!target) {
+      addIssue(
+        `Approval references missing artifact ${approval.artifactId}.`
+      );
+      continue;
+    }
+
+    if (target.version !== approval.artifactVersion) {
+      addIssue(
+        `Approval references version ${approval.artifactVersion} of ${approval.artifactId}, but the current artifact version is ${target.version}.`
+      );
+    }
+
+    if (approval.status !== "approved") {
+      continue;
+    }
+
+    const metadataApprover = approval.approver?.trim();
+
+    const approvalRecordMatch = approval.content.match(
+      /##\s*8\.\s*Approval record([\s\S]*?)(?=\n##\s|\s*$)/i
+    );
+
+    const recordSection = approvalRecordMatch?.[1] ?? "";
+
+    const recordApprover = extractApprovalField(
+      recordSection,
+      "Approver"
+    );
+
+    const dateTime = extractApprovalField(
+      recordSection,
+      "Date and time"
+    );
+
+    const timezone = extractApprovalField(
+      recordSection,
+      "Timezone"
+    );
+
+    const decision = extractApprovalField(
+      recordSection,
+      "Decision"
+    );
+
+    if (!metadataApprover) {
+      addIssue(
+        "Approved records require a non-empty approver in metadata."
+      );
+    }
+
+    if (!recordApprover || !dateTime || !timezone) {
+      addIssue(
+        "Approved records require approver, date and time, and timezone in the approval record section."
+      );
+    }
+
+    if (
+      !decision ||
+      decision.toLowerCase() !== "approved"
+    ) {
+      addIssue(
+        "The approval record decision must be Approved when status is approved."
+      );
+    }
+
+    if (
+      metadataApprover &&
+      recordApprover &&
+      metadataApprover !== recordApprover
+    ) {
+      addIssue(
+        "The metadata approver does not match the approver in the approval record."
+      );
+    }
+  }
+
+  return issues;
+}
+
+export function validateArtifacts(
+  projectDirectory: string
+): ArtifactValidationResult {
+  const issues: ArtifactIssue[] = [];
+  const allRecords: ArtifactRecord[] = [];
+  const recordsById = new Map<string, ArtifactRecord>();
+  let checked = 0;
+
+  for (const definition of ARTIFACTS) {
+    const directory = join(projectDirectory, definition.directory);
+    const files = findMarkdownFiles(directory);
+    const records: ArtifactRecord[] = [];
+
+    for (const file of files) {
+      checked++;
+
+      const result = validateArtifactFile(
+        file,
+        definition,
+        projectDirectory
+      );
+
+      issues.push(...result.issues);
+
+      if (result.record) {
+        records.push(result.record);
+        allRecords.push(result.record);
+
+        const existing = recordsById.get(result.record.id);
+
+        if (existing) {
+          issues.push({
+            file: result.record.file,
+            message: `Duplicate artifact ID ${result.record.id}; also used in ${existing.file}.`
+          });
+        } else {
+          recordsById.set(result.record.id, result.record);
+        }
+      }
+    }
+
+    if (
+      definition.prefix === "CR" ||
+      definition.prefix === "AB"
+    ) {
+      issues.push(
+        ...validateRegistry(
+          projectDirectory,
+          definition,
+          records
+        )
+      );
+    }
+  }
+
+  const approvalRecords = allRecords.filter(
+    (record) => record.id.startsWith("APPROVAL-")
+  );
+
+  issues.push(
+    ...validateApprovals(approvalRecords, recordsById)
+  );
+
+  for (const record of allRecords) {
+    const references = record.content.match(ID_PATTERN) ?? [];
+
+    for (const reference of new Set(references)) {
+      if (reference === record.id) {
+        continue;
+      }
+
+      if (!recordsById.has(reference)) {
+        issues.push({
+          file: record.file,
+          message: `Reference ${reference} does not match an existing artifact.`
+        });
+      }
+    }
+  }
+
+  return {
+    valid: issues.length === 0,
+    checked,
+    issues
+  };
+}

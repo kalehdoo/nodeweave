@@ -1,0 +1,94 @@
+version: 1
+
+project:
+  name: ""
+  type: brownfield # greenfield | brownfield
+  description: ""
+
+framework:
+  methodology: standard
+
+workflow:
+  profile: standard # trivial | standard | high_impact
+
+  discovery:
+    require_alignment: true
+    review_project_context: true
+
+  specification:
+    required: true
+    require_agent_review: true
+    require_human_approval: true
+
+  implementation_plan:
+    required: true
+    require_agent_review: true
+    require_human_approval: true
+
+  task_generation:
+    required: true
+
+  test_plan:
+    required: true
+    require_agent_review: true
+    require_human_approval: true
+
+  implementation:
+    require_approved_readiness: true
+    require_ticket_tracking: true
+    require_tests: true
+
+  code_review:
+    required: true
+    prefer_independent_reviewer: true
+
+  human_validation:
+    required: true
+
+  implementation_report:
+    required: true
+
+agents:
+  primary: ""
+  reviewer: ""
+
+artifacts:
+  root: sdlc
+
+  directories:
+    change_requests: registry/change-requests
+    agent_backlog: registry/agent-backlog
+    specifications: specifications
+    plans: plans
+    tasks: tasks
+    test_plans: test-plans
+    reviews: reviews
+    approvals: approvals
+    reports: reports
+
+  decisions:
+    root: docs/decisions
+    prefix: PDR
+
+numbering:
+  change_request: CR
+  agent_backlog: AB
+  specification: SPEC
+  plan: PLAN
+  task: TASK
+  test_plan: TEST-PLAN
+  review: REVIEW
+  approval: APPROVAL
+  report: REPORT
+  decision: PDR
+
+skills:
+  source: nodeweave
+  installation: copy
+
+documentation:
+  project_rules: PROJECT_RULES.md
+  agent_rules: sdlc/AGENT_RULES.md
+  product: product.md
+  design: design.md
+  architecture: architecture.md
