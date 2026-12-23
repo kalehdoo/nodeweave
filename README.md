@@ -51,6 +51,16 @@ A typical change moves through the following stages. The exact workflow can be c
 
 Not every change needs the same level of ceremony. A typo correction should not require the same process as a database redesign. NodeWeave will support configurable workflows and approval requirements based on change type and risk.
 
+### Creating a change request
+
+From the root of a NodeWeave-enabled project, run:
+
+```sh
+nodeweave create-change-request
+```
+
+The interactive prompts populate the project's change-request template when it uses the supported placeholders, otherwise the bundled template. NodeWeave assigns the next project-wide `CR-NNNN` ID, creates a slugged Markdown file under the current year's change-request directory, and updates both the yearly and root indexes. Existing IDs and files are checked before writing; if another creation is already in progress, retry after it finishes.
+
 ## Design goals
 
 - **Agent-agnostic:** Keep the core methodology and artifact formats independent of any particular AI coding agent.
