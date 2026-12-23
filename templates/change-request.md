@@ -2,8 +2,9 @@
 id: CR-0001
 title: ""
 status: open
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
+created_at: YYYY-MM-DD
+updated_at: YYYY-MM-DD
+version: 1
 requested_by: ""
 priority: medium
 type: feature
@@ -11,7 +12,7 @@ type: feature
 
 # Change Request: [Title]
 
-## 1. Request
+## 1. Original request
 
 Describe the requested change in the requester's original words.
 
@@ -33,11 +34,11 @@ Who benefits from this change, and how?
 
 ### In scope
 
-- 
+-
 
 ### Out of scope
 
-- 
+-
 
 ## 6. Constraints and preferences
 
@@ -51,7 +52,7 @@ List known technical, operational, budget, compatibility, or other constraints.
 
 ## 8. Open questions
 
-- 
+-
 
 ## 9. Change history
 

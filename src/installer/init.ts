@@ -4,8 +4,8 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
-  readFileSync,
   statSync,
+  readFileSync,
   writeFileSync
 } from "node:fs";
 import { basename, dirname, join } from "node:path";
@@ -22,6 +22,22 @@ export interface InitResult {
   skipped: string[];
 }
 
+interface YearEntry {
+  year: number;
+  path: string;
+}
+
+interface YearRegistry {
+  version: number;
+  year: number;
+  items: Array<Record<string, unknown>>;
+}
+
+interface RootRegistry {
+  version: number;
+  years: YearEntry[];
+}
+
 const SDLC_DIRECTORIES = [
   "sdlc/registry/change-requests",
   "sdlc/registry/agent-backlog",
@@ -33,6 +49,7 @@ const SDLC_DIRECTORIES = [
   "sdlc/approvals",
   "sdlc/reports",
   "sdlc/config",
+  "sdlc/templates/artifacts",
   ".nodeweave/skills",
   ".nodeweave/internal",
   "docs/product",
@@ -60,6 +77,8 @@ function copyFileSafely(
   copyFileSync(source, destination);
   result.created.push(destination);
 }
+
+
 
 function copyDirectorySafely(
   source: string,
@@ -107,6 +126,97 @@ function configureProject(
   writeFileSync(configPath, stringify(config), "utf8");
 }
 
+
+function readRootRegistry(
+  indexPath: string
+): RootRegistry | null {
+  if (!existsSync(indexPath)) {
+    return null;
+  }
+
+  try {
+    const parsed = parse(readFileSync(indexPath, "utf8"));
+
+    if (
+      !parsed ||
+      typeof parsed !== "object" ||
+      Array.isArray(parsed) ||
+      parsed.version !== 1 ||
+      !Array.isArray(parsed.years)
+    ) {
+      return null;
+    }
+
+    return parsed as RootRegistry;
+  } catch {
+    return null;
+  }
+}
+
+function initializeCurrentYearRegistry(
+  projectDirectory: string,
+  result: InitResult
+): void {
+  const registryDirectory = join(
+    projectDirectory,
+    "sdlc/registry/change-requests"
+  );
+
+  const rootIndexPath = join(registryDirectory, "index.yml");
+  const rootRegistry = readRootRegistry(rootIndexPath);
+
+  // An existing flat registry is a legacy registry.
+  // Do not rewrite it or attempt an implicit migration.
+  if (!rootRegistry) {
+    return;
+  }
+
+  const year = new Date().getFullYear();
+  const yearDirectory = join(registryDirectory, String(year));
+  const yearIndexPath = join(yearDirectory, "index.yml");
+  const relativeYearIndexPath = `${year}/index.yml`;
+
+  mkdirSync(yearDirectory, { recursive: true });
+
+  if (!existsSync(yearIndexPath)) {
+    const yearRegistry: YearRegistry = {
+      version: 1,
+      year,
+      items: []
+    };
+
+    writeFileSync(
+      yearIndexPath,
+      stringify(yearRegistry),
+      "utf8"
+    );
+
+    result.created.push(yearIndexPath);
+  }
+
+  const alreadyRegistered = rootRegistry.years.some(
+    (entry) =>
+      entry &&
+      entry.year === year &&
+      entry.path === relativeYearIndexPath
+  );
+
+  if (!alreadyRegistered) {
+    rootRegistry.years.push({
+      year,
+      path: relativeYearIndexPath
+    });
+
+    rootRegistry.years.sort((a, b) => a.year - b.year);
+
+    writeFileSync(
+      rootIndexPath,
+      stringify(rootRegistry),
+      "utf8"
+    );
+  }
+}
+
 export function initializeProject(
   projectDirectory: string,
   options: InitOptions
@@ -121,7 +231,9 @@ export function initializeProject(
   };
 
   for (const directory of SDLC_DIRECTORIES) {
-    mkdirSync(join(projectDirectory, directory), { recursive: true });
+    mkdirSync(join(projectDirectory, directory), {
+      recursive: true
+    });
   }
 
   const templateFiles: Array<[string, string]> = [
@@ -129,13 +241,17 @@ export function initializeProject(
     ["sdlc-agent-rules.md", "sdlc/AGENT_RULES.md"],
     ["nodeweave.yml", "sdlc/config/nodeweave.yml"],
     [
-  "change-request-index.yml",
-  "sdlc/registry/change-requests/index.yml"
-],
-[
-  "agent-backlog-index.yml",
-  "sdlc/registry/agent-backlog/index.yml"
-]
+      "change-request-index.yml",
+      "sdlc/registry/change-requests/index.yml"
+    ],
+    [
+      "agent-backlog-index.yml",
+      "sdlc/registry/agent-backlog/index.yml"
+    ],
+    [
+      "change-request.md",
+      "sdlc/templates/artifacts/change-request.md"
+    ]
   ];
 
   if (options.agents.includes("codex")) {
@@ -160,8 +276,14 @@ export function initializeProject(
   );
 
   if (result.created.includes(configPath)) {
-    configureProject(configPath, projectDirectory, options.template);
+    configureProject(
+      configPath,
+      projectDirectory,
+      options.template
+    );
   }
+
+  initializeCurrentYearRegistry(projectDirectory, result);
 
   const skillDirectories = [
     "change-discovery",

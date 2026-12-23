@@ -35,18 +35,45 @@ function createProject() {
     mkdirSync(join(projectRoot, directory), { recursive: true });
   }
 
-  writeFileSync(
-    join(projectRoot, "sdlc/registry/change-requests/index.yml"),
-    "version: 1\nitems: []\n"
+  // Change-request root index
+  const changeRequestDirectory = join(
+    projectRoot,
+    "sdlc/registry/change-requests"
   );
 
+  mkdirSync(join(changeRequestDirectory, "2026"), {
+    recursive: true,
+  });
+
+  writeFileSync(
+    join(changeRequestDirectory, "index.yml"),
+    `version: 1
+years:
+  - year: 2026
+    path: 2026/index.yml
+`
+  );
+
+  // Change-request yearly index
+  writeFileSync(
+    join(changeRequestDirectory, "2026/index.yml"),
+    `version: 1
+year: 2026
+items: []
+`
+  );
+
+  // Agent-backlog index
   writeFileSync(
     join(projectRoot, "sdlc/registry/agent-backlog/index.yml"),
-    "version: 1\nitems: []\n"
+    `version: 1
+items: []
+`
   );
 
   return projectRoot;
 }
+
 
 function writeArtifact(projectRoot, directory, filename, content) {
   writeFileSync(join(projectRoot, directory, filename), content);
@@ -152,7 +179,7 @@ function writeChangeRequest(projectRoot, options = {}) {
     id = "CR-0001",
     status = "open",
     version = 1,
-    filename = `${id}.md`,
+    filename = `${id}-add-customer-export-capability.md`,
   } = options;
 
   const content = `---
@@ -171,7 +198,7 @@ Add the ability to export customer data.
 
   writeArtifact(
     projectRoot,
-    "sdlc/registry/change-requests",
+    "sdlc/registry/change-requests/2026",
     filename,
     content
   );
@@ -256,11 +283,12 @@ ${body}
 function writeChangeRequestIndex(projectRoot, options = {}) {
   const {
     id = "CR-0001",
-    file = `${id}.md`,
+    file = `${id}-add-customer-export-capability.md`,
     status = "open",
   } = options;
 
   const content = `version: 1
+year: 2026
 items:
   - id: ${id}
     file: ${file}
@@ -268,7 +296,10 @@ items:
 `;
 
   writeFileSync(
-    join(projectRoot, "sdlc/registry/change-requests/index.yml"),
+    join(
+      projectRoot,
+      "sdlc/registry/change-requests/2026/index.yml"
+    ),
     content
   );
 }
@@ -615,15 +646,16 @@ test("rejects duplicate registry entries", () => {
     writeFileSync(
       join(
         projectRoot,
-        "sdlc/registry/change-requests/index.yml"
+        "sdlc/registry/change-requests/2026/index.yml"
       ),
       `version: 1
+year: 2026
 items:
   - id: CR-0001
-    file: CR-0001.md
+    file: CR-0001-add-customer-export-capability.md
     status: open
   - id: CR-0001
-    file: CR-0001.md
+    file: CR-0001-add-customer-export-capability.md
     status: open
 `
     );
@@ -646,10 +678,11 @@ test("rejects artifacts missing from their registry index", () => {
     const result = runValidator(projectRoot);
 
     assert.notEqual(result.status, 0);
+    
     assert.match(
-      result.output,
-      /artifact CR-0001 is missing from its registry index/i
-    );
+  result.stderr,
+  /artifact CR-0001 is missing from its yearly registry index/i
+);
   } finally {
     cleanup(projectRoot);
   }
