@@ -53,7 +53,9 @@ project-root/
 │   ├── registry/
 │   │   ├── change-requests/
 │   │   │   ├── index.yml
-│   │   │   └── CR-0001.md
+│   │   │   └── 2026/
+│   │   │       ├── index.yml
+│   │   │       └── CR-0001-add-customer-export.md
 │   │   └── agent-backlog/
 │   │       ├── index.yml
 │   │       └── AB-0001.md
@@ -97,10 +99,12 @@ IDs should be allocated by a CLI or another controlled mechanism when available.
 
 ## 5. File naming
 
-Use the identifier as the filename:
+Use the identifier as the filename for artifacts whose names are ID-only.
+Change requests include a short description slug and are grouped under their
+creation year:
 
 ```text
-CR-0001.md
+2026/CR-0001-add-customer-export.md
 SPEC-0001.md
 PLAN-0001.md
 TASK-0001.md
@@ -265,27 +269,41 @@ Suggested sections:
 ```markdown
 ---
 id: CR-0001
-type: change_request
 title: Short request title
 status: open
-created: YYYY-MM-DD
-created_by: human
-priority: normal
+created_at: YYYY-MM-DD
+updated_at: YYYY-MM-DD
+version: 1
+requested_by: human
+priority: medium
+type: feature
 ---
 
-# CR-0001: Short request title
+# Change Request: Short request title
 
-## Original request
+## 1. Original request
 
 Preserve the requestor's description and intent.
 
-## Context
+## 2. Background and motivation
 
-Additional human-provided context, if available.
+## 3. Expected outcome
 
-## References
+## 4. Business or user impact
 
-Related links or artifacts.
+## 5. Scope
+
+### In scope
+
+### Out of scope
+
+## 6. Constraints and preferences
+
+## 7. References
+
+## 8. Open questions
+
+## 9. Change history
 ```
 
 Suggested request types include:
@@ -301,6 +319,12 @@ Suggested request types include:
 - `other`
 
 Keep agent analysis and clarification separate from the original request content.
+
+The CLI creates new requests in `<change_requests>/<year>/` using
+`CR-NNNN-short-description.md`. The ID sequence is global across years. The
+yearly `index.yml` lists each request by ID, filename, and status; the root
+`index.yml` lists the yearly indexes. Update both indexes whenever a request is
+created or moved.
 
 ## 12. Agent backlog standard
 
@@ -440,10 +464,19 @@ Example `sdlc/registry/change-requests/index.yml`:
 
 ```yaml
 version: 1
+years:
+  - year: 2026
+    path: 2026/index.yml
+```
+
+Example `sdlc/registry/change-requests/2026/index.yml`:
+
+```yaml
+version: 1
+year: 2026
 items:
   - id: CR-0001
-    title: Add customer export
-    path: CR-0001.md
+    file: CR-0001-add-customer-export.md
     status: open
 ```
 
