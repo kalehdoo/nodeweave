@@ -1,12 +1,11 @@
-
 {
-  "name": "nodesd",
+  "name": "codesdlc",
   "version": "0.1.0",
   "description": "An open, agent-agnostic framework for human-governed Agentic SDLC.",
   "license": "MIT",
   "type": "module",
   "bin": {
-    "nodeweave": "./dist/cli.js"
+    "codesdlc": "dist/cli.js"
   },
   "files": [
     "dist/",
