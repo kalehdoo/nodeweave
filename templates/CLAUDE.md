@@ -1,6 +1,6 @@
 # Claude Code Project Instructions
 
-This project follows NodeWeave, an open, agent-agnostic framework for human-governed Agentic SDLC.
+This project follows codesdlc, an open, agent-agnostic framework for human-governed Agentic SDLC.
 
 Read and follow the shared project instructions in `AGENTS.md`.
 

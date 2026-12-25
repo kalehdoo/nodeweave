@@ -1,12 +1,12 @@
 
-# NodeWeave Repository Structure
+# codesdlc Repository Structure
 
-NodeWeave separates its methodology, reusable skills, project templates, agent adapters, and CLI implementation. Each area has a clear responsibility.
+codesdlc separates its methodology, reusable skills, project templates, agent adapters, and CLI implementation. Each area has a clear responsibility.
 
 ## Repository layout
 
 ```text
-nodeweave/
+codesdlc/
 ├── README.md
 ├── LICENSE
 ├── CONTRIBUTING.md
@@ -30,12 +30,12 @@ nodeweave/
 │   ├── CLAUDE.md
 │   ├── PROJECT_RULES.md
 │   ├── sdlc-agent-rules.md
-│   ├── nodeweave.yml
+│   ├── codesdlc.yml
 │   └── artifacts/
 ├── policies/
 │   └── workflow-profiles.yml
 ├── schemas/
-│   └── nodeweave.schema.json
+│   └── codesdlc.schema.json
 ├── skills/
 │   ├── change-discovery/
 │   ├── request-review/
@@ -84,7 +84,7 @@ nodeweave/
 4. Templates are source files. The installer decides where and how to install them.
 5. Validation logic belongs in the CLI, not in individual skills.
 6. The CLI must not silently overwrite user-owned files.
-7. Installed project artifacts must remain readable and usable without the NodeWeave CLI.
+7. Installed project artifacts must remain readable and usable without the codesdlc CLI.
 
 ## Package distribution
 

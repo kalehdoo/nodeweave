@@ -13,6 +13,10 @@ Evaluate whether an aligned change request is sufficiently clear, coherent, and 
 
 Use after `change-discovery` when the request is substantive and the configured workflow requires a formal request review. Follow the configured lightweight workflow for trivial changes.
 
+## When not to use
+
+Do not use request review to resolve major ambiguity through a long interview; use change discovery first. Do not treat a review recommendation as approval or implementation authorization.
+
 ## Required context
 
 Inspect the original human change request, discovery summary, applicable project instructions and configuration, relevant product/design/architecture documentation, accepted PDRs, related requests and specifications, backlog items, and relevant implementation. Use the actual project structure; do not assume every artifact exists.

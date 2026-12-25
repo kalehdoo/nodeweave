@@ -1,0 +1,6 @@
+version: 1
+year: 2026
+items:
+  - id: CR-0001
+    file: CR-0001-customer-csv-export.md
+    status: closed

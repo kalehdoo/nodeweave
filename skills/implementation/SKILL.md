@@ -1,6 +1,6 @@
 ---
 name: implementation
-description: Implement approved NodeWeave work in controlled, traceable increments. Use after the specification, implementation plan, task set, and required readiness approvals are in place.
+description: Implement approved codesdlc work in controlled, traceable increments. Use after the specification, implementation plan, task set, and required readiness approvals are in place.
 ---
 
 # Implementation
@@ -8,6 +8,14 @@ description: Implement approved NodeWeave work in controlled, traceable incremen
 ## Purpose
 
 Implement approved work while preserving scope, project conventions, traceability, and human control.
+
+## When to use
+
+Use only when the required approvals are recorded and one or more implementation tasks are ready to execute.
+
+## When not to use
+
+Do not use this skill for discovery, specification authoring, plan creation, or work whose scope has not been approved. Return to the appropriate lifecycle step when a prerequisite is missing.
 
 ## Required inputs
 

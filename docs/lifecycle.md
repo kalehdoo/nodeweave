@@ -1,8 +1,8 @@
-# NodeWeave Lifecycle
+# codesdlc Lifecycle
 
 ## 1. Purpose
 
-This document defines the stages, transitions, and approval gates for a change managed with NodeWeave.
+This document defines the stages, transitions, and approval gates for a change managed with codesdlc.
 
 The lifecycle is a reference workflow. Projects may configure lighter or more rigorous paths, but must make their rules explicit. Required approval gates cannot be skipped by an agent.
 
@@ -85,8 +85,9 @@ Each artifact has its own status where needed. Status values should be defined i
 **Activities:**
 - Create a change request with a unique ID.
 - Record the original description in the requestor's words.
-- Add available context, priority, type, and date.
-- Identify the requestor.
+- Record only the minimal intake metadata and original request text.
+- Identify the requestor in the CR metadata.
+- Gather context, priority, scope, and expected outcomes during discovery rather than expanding the intake form.
 
 **Output:**
 - A recorded change request.

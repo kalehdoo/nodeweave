@@ -4,7 +4,7 @@
 
 Workflow policies define the minimum process requirements for different categories of software changes.
 
-NodeWeave uses workflow profiles to balance governance with implementation overhead.
+codesdlc uses workflow profiles to balance governance with implementation overhead.
 
 The profiles are:
 
@@ -118,6 +118,8 @@ For example, a project may require human approval for all documentation changes.
 A project may not use configuration to silently override a mandatory control.
 
 Changes to workflow requirements must be documented and authorized.
+
+When configured, artifact validation enforces human approvals for approved specifications, implementation plans, and test plans. Approval evidence must target the exact artifact ID and version and use the matching approval stage. If `workflow.implementation.require_approved_readiness` is enabled, active or completed tasks must reference approved specifications and plans, and an approved test plan must exist before task work proceeds.
 
 ## 8. Reassessment
 

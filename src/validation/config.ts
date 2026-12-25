@@ -1,8 +1,13 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Ajv2020 } from "ajv/dist/2020.js";
-import { parse } from "yaml";
+
 import { getFrameworkRoot } from "../utils/paths.js";
+import {
+  readProjectConfig,
+  resolveSelectedProjectPath,
+  validateProjectConfigPaths
+} from "../core/config.js";
 
 export interface ValidationIssue {
   path: string;
@@ -16,12 +21,13 @@ export interface ConfigValidationResult {
 }
 
 export function validateConfig(
-  configFile: string
+  configFile: string,
+  projectDirectory: string
 ): ConfigValidationResult {
   const configPath = resolve(configFile);
   const schemaPath = resolve(
     getFrameworkRoot(),
-    "schemas/nodeweave.schema.json"
+    "schemas/codesdlc.schema.json"
   );
 
   const issues: ValidationIssue[] = [];
@@ -30,8 +36,18 @@ export function validateConfig(
   let schema: object;
 
   try {
-    const content = readFileSync(configPath, "utf8");
-    config = parse(content);
+    resolveSelectedProjectPath(projectDirectory, configPath);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return {
+      valid: false,
+      configPath,
+      issues: [{ path: configPath, message }]
+    };
+  }
+
+  try {
+    config = readProjectConfig(configPath);
   } catch (error) {
     const message =
       error instanceof Error ? error.message : String(error);
@@ -74,9 +90,9 @@ export function validateConfig(
 
   try {
     const validate = ajv.compile(schema);
-    const valid = validate(config);
+    const schemaValid = validate(config);
 
-    if (!valid && validate.errors) {
+    if (!schemaValid && validate.errors) {
       for (const error of validate.errors) {
         issues.push({
           path: error.instancePath || "/",
@@ -89,8 +105,12 @@ export function validateConfig(
       }
     }
 
+    if (schemaValid) {
+      issues.push(...validateProjectConfigPaths(projectDirectory, config));
+    }
+
     return {
-      valid: Boolean(valid),
+      valid: Boolean(schemaValid) && issues.length === 0,
       configPath,
       issues
     };

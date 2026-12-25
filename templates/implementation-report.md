@@ -2,12 +2,13 @@
 id: REPORT-0001
 title: ""
 status: draft
+version: 1
 change_request: CR-0001
 specification: SPEC-0001
 plan: PLAN-0001
 test_plan: TEST-PLAN-0001
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
+created_at: YYYY-MM-DD
+updated_at: YYYY-MM-DD
 ---
 
 # Implementation Report: [Title]

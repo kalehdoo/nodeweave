@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-Artifact validation checks the structural integrity, consistency, traceability, and governance of NodeWeave project artifacts.
+Artifact validation checks the structural integrity, consistency, traceability, and governance of codesdlc project artifacts.
 
 The validation engine must detect missing information and inconsistent references before they affect later lifecycle stages.
 
@@ -10,7 +10,7 @@ Validation is read-only. It must never silently repair or rewrite artifacts.
 
 ## 2. Validation levels
 
-NodeWeave supports three validation levels.
+codesdlc supports three validation levels.
 
 ### Level 1: Structural validation
 
@@ -104,6 +104,7 @@ Each artifact type has an allowed status set.
 | Approval | pending, approved, rejected, changes_requested |
 | Report | draft, final |
 | PDR | proposed, accepted, rejected, superseded |
+| CDR | proposed, accepted, rejected, superseded |
 
 A status transition must follow the applicable lifecycle rules.
 

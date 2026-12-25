@@ -19,6 +19,10 @@ Use after `specification` has created or revised a draft and before the configur
 
 Where practical, use a different agent or session from the one that authored the specification.
 
+## When not to use
+
+Do not use this skill to write or substantially revise the specification, approve it on behalf of a human, or review implementation code. Return the specification to its author for revisions when needed.
+
 ## Required context
 
 Review the exact draft version and its references, including:

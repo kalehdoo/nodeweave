@@ -2,7 +2,7 @@
 
 ## Purpose
 
-NodeWeave skills define repeatable activities that an AI agent can perform as part of an engineering workflow. A skill is a focused set of instructions, not a replacement for the SDLC methodology, project rules, approval records, or executable tooling.
+codesdlc skills define repeatable activities that an AI agent can perform as part of an engineering workflow. A skill is a focused set of instructions, not a replacement for the SDLC methodology, project rules, approval records, or executable tooling.
 
 The methodology defines **when and why** an activity happens. A skill explains **how** an agent performs that activity. Artifacts record the inputs, outputs, decisions, and evidence.
 
@@ -23,7 +23,7 @@ Skills should be usable across supported agents wherever practical. Keep agent-s
 
 ## Canonical location and format
 
-Canonical skills live in the NodeWeave repository under:
+Canonical skills live in the codesdlc repository under:
 
 ```text
 skills/
@@ -170,7 +170,7 @@ Before publishing or changing a skill, check that:
 
 ## Versioning and compatibility
 
-Skills are versioned as part of NodeWeave releases. Avoid embedding a separate version number in each skill unless independent skill versioning becomes necessary.
+Skills are versioned as part of codesdlc releases. Avoid embedding a separate version number in each skill unless independent skill versioning becomes necessary.
 
 When a skill changes, review:
 

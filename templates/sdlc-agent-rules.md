@@ -1,4 +1,4 @@
-# NodeWeave SDLC Agent Rules
+# codesdlc SDLC Agent Rules
 
 These rules govern how agents participate in the project's software development lifecycle.
 
@@ -20,7 +20,7 @@ These rules govern how agents participate in the project's software development 
 
 ## 3. Approval gates
 
-- Follow approval requirements in `nodeweave.yml`.
+- Follow approval requirements in `codesdlc.yml`.
 - Do not bypass mandatory gates.
 - Do not infer approval from silence, a status field, or an agent's own assessment.
 - Record approver, date and time, artifact ID, artifact version, decision, and comments.
@@ -84,7 +84,7 @@ When instructions conflict:
 1. Follow applicable platform and security restrictions.
 2. Follow human-approved project rules.
 3. Follow accepted Project Decision Records.
-4. Follow NodeWeave SDLC governance.
+4. Follow codesdlc SDLC governance.
 5. Follow the approved specification.
 6. Follow the approved implementation plan and tasks.
 7. Apply advisory guidance.

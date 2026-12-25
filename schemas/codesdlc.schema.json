@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://nodeweave.dev/schemas/nodeweave.schema.json",
-  "title": "NodeWeave Configuration",
-  "description": "Configuration for a NodeWeave-enabled software project.",
+  "$id": "https://codesdlc.dev/schemas/codesdlc.schema.json",
+  "title": "codesdlc Configuration",
+  "description": "Configuration for a codesdlc-enabled software project.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -85,6 +85,25 @@
         }
       }
     },
+    "project_files": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "readme": { "$ref": "#/$defs/path" },
+        "contributing": { "$ref": "#/$defs/path" },
+        "changelog": { "$ref": "#/$defs/path" },
+        "license": { "$ref": "#/$defs/path" },
+        "project_rules": { "$ref": "#/$defs/path" },
+        "agent_instructions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "codex": { "$ref": "#/$defs/path" },
+            "claude": { "$ref": "#/$defs/path" }
+          }
+        }
+      }
+    },
     "agents": {
       "type": "object",
       "additionalProperties": false,
@@ -124,6 +143,9 @@
             "change_requests": {
               "$ref": "#/$defs/path"
             },
+            "change_decisions": {
+              "$ref": "#/$defs/path"
+            },
             "agent_backlog": {
               "$ref": "#/$defs/path"
             },
@@ -153,15 +175,11 @@
         "decisions": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["root", "prefix"],
           "properties": {
-            "root": {
-              "$ref": "#/$defs/path"
-            },
-            "prefix": {
-              "type": "string",
-              "pattern": "^[A-Z][A-Z0-9-]*$"
-            }
+            "root": { "$ref": "#/$defs/path" },
+            "prefix": { "$ref": "#/$defs/prefix" },
+            "project": { "$ref": "#/$defs/decisionLocation" },
+            "change": { "$ref": "#/$defs/decisionLocation" }
           }
         }
       }
@@ -178,8 +196,7 @@
         "test_plan",
         "review",
         "approval",
-        "report",
-        "decision"
+        "report"
       ],
       "properties": {
         "change_request": {
@@ -211,6 +228,12 @@
         },
         "decision": {
           "$ref": "#/$defs/prefix"
+        },
+        "project_decision": {
+          "$ref": "#/$defs/prefix"
+        },
+        "change_decision": {
+          "$ref": "#/$defs/prefix"
         }
       }
     },
@@ -221,7 +244,7 @@
       "properties": {
         "source": {
           "type": "string",
-          "enum": ["nodeweave"]
+          "enum": ["codesdlc"]
         },
         "installation": {
           "type": "string",
@@ -232,28 +255,45 @@
     "documentation": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "project_rules",
-        "agent_rules",
-        "product",
-        "design",
-        "architecture"
-      ],
       "properties": {
-        "project_rules": {
-          "$ref": "#/$defs/path"
+        "root": { "$ref": "#/$defs/path" },
+        "project_rules": { "$ref": "#/$defs/path" },
+        "agent_rules": { "$ref": "#/$defs/path" },
+        "product": { "$ref": "#/$defs/path" },
+        "design": { "$ref": "#/$defs/path" },
+        "architecture": { "$ref": "#/$defs/path" },
+        "files": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/path" }
         },
-        "agent_rules": {
-          "$ref": "#/$defs/path"
-        },
-        "product": {
-          "$ref": "#/$defs/path"
-        },
-        "design": {
-          "$ref": "#/$defs/path"
-        },
-        "architecture": {
-          "$ref": "#/$defs/path"
+        "directories": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/path" }
+        }
+      }
+    },
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "path"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "path": { "$ref": "#/$defs/path" }
+      }
+    },
+    "git": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "branching": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "strategy": { "type": "string" },
+            "base_branch": { "type": "string" },
+            "branch_name": { "type": "string" },
+            "create": { "type": "string", "enum": ["require_approval", "automatic"] }
+          }
         }
       }
     }
@@ -266,6 +306,15 @@
     "prefix": {
       "type": "string",
       "pattern": "^[A-Z][A-Z0-9-]*$"
+    },
+    "decisionLocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root", "prefix"],
+      "properties": {
+        "root": { "$ref": "#/$defs/path" },
+        "prefix": { "$ref": "#/$defs/prefix" }
+      }
     },
     "requiredStage": {
       "type": "object",

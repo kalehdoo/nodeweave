@@ -4,8 +4,16 @@ title: ""
 status: draft
 version: 1
 change_request: CR-0001
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
+created_at: YYYY-MM-DD
+updated_at: YYYY-MM-DD
+
+related_artifacts:
+  implementation_plan: PLAN-0001
+  test_plan: TEST-PLAN-0001
+  reviews:
+    - REVIEW-0001
+  reports:
+    - REPORT-0001
 ---
 
 # Specification: [Title]

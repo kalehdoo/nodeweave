@@ -1,14 +1,14 @@
-# NodeWeave Vision
+# codesdlc Vision
 
 ## Purpose
 
-NodeWeave aims to make AI-assisted software development a disciplined, collaborative, and traceable engineering process.
+codesdlc aims to make AI-assisted software development a disciplined, collaborative, and traceable engineering process.
 
 AI coding agents are becoming capable of working across many parts of software development. They can explore codebases, discuss requirements, design solutions, write code, run tests, and update documentation. However, these capabilities are often used through ad hoc conversations and tool-specific instructions.
 
 That creates a gap between the speed of implementation and the discipline needed to build and maintain reliable software.
 
-NodeWeave exists to close that gap.
+codesdlc exists to close that gap.
 
 ## The problem
 
@@ -34,9 +34,9 @@ The process should be consistent without being rigid. It should provide enough s
 
 The result should be a project history that explains not only what changed, but also why it changed, what was expected, how it was verified, and who approved the important decisions.
 
-## What NodeWeave is
+## What codesdlc is
 
-NodeWeave is an open framework for human-governed Agentic Software Development Lifecycle (Agentic SDLC).
+codesdlc is an open framework for human-governed Agentic Software Development Lifecycle (Agentic SDLC).
 
 It brings together:
 
@@ -48,9 +48,9 @@ It brings together:
 
 The framework should work with existing projects as well as new projects. It should not require a particular programming language, application architecture, cloud provider, or development platform.
 
-## What NodeWeave is not
+## What codesdlc is not
 
-NodeWeave is not:
+codesdlc is not:
 
 - A coding agent or an AI model.
 - A replacement for engineering judgment or human accountability.
@@ -59,11 +59,11 @@ NodeWeave is not:
 - A rigid process that requires every change to pass through every possible ceremony.
 - A framework tied to one vendor, model, IDE, programming language, or application stack.
 
-NodeWeave can complement existing issue trackers, source control platforms, CI systems, and development tools. Its core methodology and artifacts should remain useful even when those tools change.
+codesdlc can complement existing issue trackers, source control platforms, CI systems, and development tools. Its core methodology and artifacts should remain useful even when those tools change.
 
 ## Who it is for
 
-NodeWeave is intended for:
+codesdlc is intended for:
 
 - Individual developers using AI coding agents.
 - Small teams that want consistent practices for agent-assisted development.
@@ -75,7 +75,7 @@ It should be useful to both greenfield projects and brownfield projects with est
 
 ## What success looks like
 
-NodeWeave is successful when:
+codesdlc is successful when:
 
 - A new contributor can understand the workflow without needing the conversation that created it.
 - An agent can follow the same core methodology across supported tools.
@@ -90,6 +90,6 @@ NodeWeave is successful when:
 
 The initial focus is a practical, file-based framework with reusable skills, templates, agent integrations, and a lightweight CLI.
 
-Over time, NodeWeave may add stronger artifact validation, workflow profiles, automated traceability checks, and integrations with external development tools. These additions should support the core methodology rather than make the framework dependent on a particular service.
+Over time, codesdlc may add stronger artifact validation, workflow profiles, automated traceability checks, and integrations with external development tools. These additions should support the core methodology rather than make the framework dependent on a particular service.
 
 The long-term goal is an open, portable foundation for human-agent software engineering: one in which the process is explicit, the work is traceable, and people remain responsible for the decisions that matter.

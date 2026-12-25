@@ -1,18 +1,20 @@
 ---
 id: PDR-0001
-title: ""
+title: "{{title}}"
 status: proposed
 category: architecture
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
-proposed_by: ""
+created_at: YYYY-MM-DD
+updated_at: YYYY-MM-DD
+version: 1
+created_by: "{{created_by}}"
+related_artifacts: []
 ---
 
 # Project Decision Record: [Title]
 
 ## 1. Context
 
-Describe the problem, situation, or requirement that requires a decision.
+{{context}}
 
 ## 2. Decision drivers
 
@@ -38,13 +40,15 @@ List the important factors influencing the decision.
 
 ## 4. Decision
 
-State the proposed or accepted decision clearly.
+{{decision}}
 
 ## 5. Rationale
 
 Explain why this option was selected over the alternatives.
 
 ## 6. Consequences
+
+{{consequences}}
 
 ### Positive consequences
 

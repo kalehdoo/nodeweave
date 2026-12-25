@@ -2,9 +2,10 @@
 id: AB-0001
 title: ""
 status: open
+version: 1
 priority: medium
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
+created_at: YYYY-MM-DD
+updated_at: YYYY-MM-DD
 source_change_request: CR-0001
 ---
 

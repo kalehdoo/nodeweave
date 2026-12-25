@@ -1,8 +1,8 @@
-# NodeWeave Configuration
+# codesdlc Configuration
 
 ## 1. Purpose
 
-NodeWeave configuration defines how the framework operates within an individual project.
+codesdlc configuration defines how the framework operates within an individual project.
 
 The configuration controls:
 
@@ -17,7 +17,7 @@ The configuration controls:
 
 The configuration is stored in:
 
-    sdlc/config/nodeweave.yml
+    sdlc/config/codesdlc.yml
 
 ## 2. Configuration principles
 
@@ -30,7 +30,7 @@ The configuration is stored in:
 
 ## 3. Workflow profiles
 
-NodeWeave supports three workflow profiles.
+codesdlc supports three workflow profiles.
 
 ### Trivial
 
@@ -138,7 +138,7 @@ Use this precedence:
 1. Platform and security restrictions.
 2. Human-approved project rules.
 3. Accepted Project Decision Records.
-4. NodeWeave governance rules.
+4. codesdlc governance rules.
 5. Project configuration.
 6. Approved change-specific artifacts.
 7. Advisory guidelines.
@@ -160,13 +160,15 @@ The CLI must:
 - Preserve the previous configuration.
 - Require authorization for changes that weaken mandatory controls.
 
-## 9. Version compatibility
+## 9. Version compatibility and migration
 
-The configuration contains a top-level version field.
+The current JSON Schema supports configuration version `1`. Validation rejects any unsupported version; it does not guess, rewrite, or downgrade configuration data.
 
-The CLI must identify unsupported configuration versions.
+The canonical path for new projects is `sdlc/config/codesdlc.yml`. For compatibility, codesdlc reads `sdlc/config/nodeweave.yml` only when the canonical file is absent. If both exist, the canonical file takes precedence.
 
-Future migrations should be explicit and preserve existing project-specific settings.
+Initialization is not a migration command. When the legacy config is the active config, initialization preserves it, does not create a competing canonical config, and uses its configured artifact locations where available. It never silently renames, rewrites, or deletes the legacy file.
+
+To migrate manually, make a backup, copy the legacy settings to `sdlc/config/codesdlc.yml`, update names and paths deliberately, validate the new file, and keep or remove the old file only through a separately reviewed project change. A future automated migration must show the proposed diff, preserve unknown project-specific data, and require explicit confirmation before writing.
 
 ## 10. Future extensions
 

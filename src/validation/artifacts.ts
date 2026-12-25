@@ -6,6 +6,19 @@ import {
 } from "node:fs";
 import { join, relative, basename } from "node:path";
 import { parse } from "yaml";
+import {
+  ARTIFACT_DEFINITIONS,
+  ARTIFACT_REFERENCE_PATTERN,
+  ARTIFACT_TYPE_PREFIXES,
+  type ArtifactDefinition
+} from "../core/artifact-definitions.js";
+import {
+  extractArtifactReferences,
+  type ArtifactReference
+} from "../core/relationships.js";
+import { isRootRegistry, isYearRegistry } from "../core/registry.js";
+import { validateWorkflowGates } from "../core/workflow-gates.js";
+import { resolveArtifactDirectoryPath, resolveProjectRelativePath } from "../core/config.js";
 
 export interface ArtifactIssue {
   file: string;
@@ -18,11 +31,6 @@ export interface ArtifactValidationResult {
   issues: ArtifactIssue[];
 }
 
-interface ArtifactDefinition {
-  directory: string;
-  prefix: string;
-  statuses: string[];
-}
 
 interface ArtifactMetadata {
   id?: string;
@@ -36,7 +44,10 @@ interface ArtifactMetadata {
   artifact_type?: string;
   artifact_id?: string;
   artifact_version?: number;
+  approval_stage?: string;
   approver?: string;
+  change_request?: unknown;
+  supersedes?: unknown;
 }
 
 interface ArtifactRecord {
@@ -48,99 +59,13 @@ interface ArtifactRecord {
   artifactType?: string;
   artifactId?: string;
   artifactVersion?: number;
+  approvalStage?: string;
   approver?: string;
   createdAt?: string;
+  prefix: string;
+  references: ArtifactReference[];
 }
 
-const ARTIFACTS: ArtifactDefinition[] = [
-  {
-    directory: "sdlc/registry/change-requests",
-    prefix: "CR",
-    statuses: [
-  "open",
-  "in_progress",
-  "blocked",
-  "closed",
-  "rejected",
-  "cancelled"
-]
-  },
-  {
-    directory: "sdlc/registry/agent-backlog",
-    prefix: "AB",
-    statuses: ["open", "accepted", "closed", "rejected"]
-  },
-  {
-    directory: "sdlc/specifications",
-    prefix: "SPEC",
-    statuses: [
-      "draft",
-      "in_review",
-      "changes_requested",
-      "approved",
-      "superseded",
-      "rejected"
-    ]
-  },
-  {
-    directory: "sdlc/plans",
-    prefix: "PLAN",
-    statuses: ["draft", "in_review", "approved", "superseded"]
-  },
-  {
-    directory: "sdlc/tasks",
-    prefix: "TASK",
-    statuses: [
-      "todo",
-      "in_progress",
-      "blocked",
-      "in_review",
-      "completed",
-      "cancelled"
-    ]
-  },
-  {
-    directory: "sdlc/test-plans",
-    prefix: "TEST-PLAN",
-    statuses: ["draft", "in_review", "approved", "superseded"]
-  },
-  {
-    directory: "sdlc/reviews",
-    prefix: "REVIEW",
-    statuses: ["in_progress", "completed"]
-  },
-  {
-    directory: "sdlc/approvals",
-    prefix: "APPROVAL",
-    statuses: ["pending", "approved", "rejected", "changes_requested"]
-  },
-  {
-    directory: "sdlc/reports",
-    prefix: "REPORT",
-    statuses: ["draft", "final"]
-  },
-  {
-    directory: "docs/decisions",
-    prefix: "PDR",
-    statuses: ["proposed", "accepted", "rejected", "superseded"]
-  }
-];
-
-const ID_PATTERN =
-  /\b(?:CR|AB|SPEC|PLAN|TASK|TEST-PLAN|PDR|REPORT|REVIEW|APPROVAL)-\d{4,}\b/g;
-
-const ARTIFACT_TYPE_PREFIXES: Record<string, string> = {
-  change_request: "CR",
-  agent_backlog_item: "AB",
-  specification: "SPEC",
-  implementation_plan: "PLAN",
-  task: "TASK",
-  test_plan: "TEST-PLAN",
-  review: "REVIEW",
-  approval: "APPROVAL",
-  implementation_report: "REPORT",
-  project_decision_record: "PDR"
-};
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return (
@@ -291,6 +216,24 @@ if (!validFilename) {
     });
   }
 
+  if (definition.prefix === "CDR" && typeof metadata.change_request !== "string") {
+    issues.push({
+      file: displayFile,
+      message: "Change decision records must reference a change_request."
+    });
+  }
+
+  if (
+    (definition.prefix === "CDR" || definition.prefix === "PDR") &&
+    metadata.status === "superseded" &&
+    typeof metadata.supersedes !== "string"
+  ) {
+    issues.push({
+      file: displayFile,
+      message: "A superseded decision record must reference the decision it supersedes."
+    });
+  }
+
   if (
     typeof metadata.status !== "string" ||
     !definition.statuses.includes(metadata.status)
@@ -301,6 +244,32 @@ if (!validFilename) {
     });
   }
 
+  for (const field of definition.requiredReferences ?? []) {
+    const value = (metadata as Record<string, unknown>)[field];
+    const validReference = typeof value === "string" && new RegExp(`^(?:${ARTIFACT_REFERENCE_PATTERN.source})$`).test(value);
+    if (!validReference) {
+      issues.push({
+        file: displayFile,
+        message: `${definition.type} artifacts must include a valid ${field} reference.`
+      });
+    }
+  }
+
+  for (const field of definition.requiredReferenceCollections ?? []) {
+    const containsArtifactId = (value: unknown): boolean => {
+      if (typeof value === "string") return (value.match(ARTIFACT_REFERENCE_PATTERN) ?? []).length > 0;
+      if (Array.isArray(value)) return value.some(containsArtifactId);
+      if (isRecord(value)) return Object.values(value).some(containsArtifactId);
+      return false;
+    };
+    if (!containsArtifactId((metadata as Record<string, unknown>)[field])) {
+      issues.push({
+        file: displayFile,
+        message: `${definition.type} artifacts must include at least one artifact ID in ${field}.`
+      });
+    }
+  }
+
   const createdDate =
     definition.prefix === "APPROVAL"
       ? metadata.created
@@ -308,8 +277,8 @@ if (!validFilename) {
 
   const updatedDate =
     definition.prefix === "APPROVAL"
-      ? metadata.updated
-      : metadata.updated_at;
+      ? metadata.updated ?? createdDate
+      : metadata.updated_at ?? createdDate;
 
   const createdField =
     definition.prefix === "APPROVAL" ? "created" : "created_at";
@@ -386,12 +355,18 @@ if (!validFilename) {
         typeof metadata.artifact_version === "number"
           ? metadata.artifact_version
           : undefined,
+      approvalStage:
+        typeof metadata.approval_stage === "string"
+          ? metadata.approval_stage
+          : undefined,
       approver:
         typeof metadata.approver === "string"
           ? metadata.approver
           : undefined,
           createdAt:
   typeof createdDate === "string" ? createdDate : undefined,
+      prefix: definition.prefix,
+      references: extractArtifactReferences(metadata)
     },
     issues
   };
@@ -560,11 +535,7 @@ function validateYearlyRegistry(
     return issues;
   }
 
-  if (
-    !isRecord(rootIndex) ||
-    rootIndex.version !== 1 ||
-    !Array.isArray(rootIndex.years)
-  ) {
+  if (!isRootRegistry(rootIndex)) {
     if (isRecord(rootIndex) && Array.isArray(rootIndex.items)) {
       issues.push({
         file: displayRootIndex,
@@ -575,7 +546,7 @@ function validateYearlyRegistry(
       issues.push({
         file: displayRootIndex,
         message:
-          "Root index must contain version: 1 and a years array."
+          "Root index must contain version: 1 and unique, valid YEAR/index.yml entries."
       });
     }
 
@@ -663,12 +634,7 @@ function validateYearlyRegistry(
       continue;
     }
 
-    if (
-      !isRecord(yearIndex) ||
-      yearIndex.version !== 1 ||
-      yearIndex.year !== year ||
-      !Array.isArray(yearIndex.items)
-    ) {
+    if (!isYearRegistry(yearIndex, year)) {
       issues.push({
         file: displayYearIndex,
         message:
@@ -941,14 +907,56 @@ function validateApprovals(
 }
 
 export function validateArtifacts(
-  projectDirectory: string
+  projectDirectory: string,
+  projectConfig?: unknown
 ): ArtifactValidationResult {
   const issues: ArtifactIssue[] = [];
   const allRecords: ArtifactRecord[] = [];
   const recordsById = new Map<string, ArtifactRecord>();
   let checked = 0;
 
-  for (const definition of ARTIFACTS) {
+  const configuredDefinitions = ARTIFACT_DEFINITIONS.map((definition) => {
+    const config = isRecord(projectConfig) ? projectConfig : undefined;
+    const artifacts = config && isRecord(config.artifacts) ? config.artifacts : undefined;
+    const directories = artifacts && isRecord(artifacts.directories) ? artifacts.directories : undefined;
+    const configKey: Record<string, string> = {
+      CR: "change_requests",
+      AB: "agent_backlog",
+      CDR: "change_decisions",
+      SPEC: "specifications",
+      PLAN: "plans",
+      TASK: "tasks",
+      "TEST-PLAN": "test_plans",
+      REVIEW: "reviews",
+      APPROVAL: "approvals",
+      REPORT: "reports"
+    };
+    let configuredDirectory = configKey[definition.prefix] ? directories?.[configKey[definition.prefix]] : undefined;
+    let resolvedDirectory: string | undefined;
+    if (definition.prefix === "PDR" && artifacts && isRecord(artifacts.decisions)) {
+      const projectDecision = artifacts.decisions.project;
+      if (isRecord(projectDecision)) {
+        configuredDirectory = projectDecision.root;
+        try {
+          resolvedDirectory = resolveProjectRelativePath(projectDirectory, configuredDirectory);
+        } catch {
+          return definition;
+        }
+      }
+    } else if (definition.prefix === "CDR" && artifacts && isRecord(artifacts.decisions)) {
+      const changeDecision = artifacts.decisions.change;
+      if (isRecord(changeDecision)) configuredDirectory = changeDecision.root;
+    }
+    if (configuredDirectory === undefined) return definition;
+    try {
+      resolvedDirectory ??= resolveArtifactDirectoryPath(projectDirectory, artifacts?.root, configuredDirectory);
+      return { ...definition, directory: relative(projectDirectory, resolvedDirectory) };
+    } catch {
+      return definition;
+    }
+  });
+
+  for (const definition of configuredDefinitions) {
     const directory = join(projectDirectory, definition.directory);
     const files = findMarkdownFiles(directory);
     const records: ArtifactRecord[] = [];
@@ -1008,18 +1016,41 @@ export function validateArtifacts(
     ...validateApprovals(approvalRecords, recordsById)
   );
 
-  for (const record of allRecords) {
-    const references = record.content.match(ID_PATTERN) ?? [];
+  if (projectConfig !== undefined) {
+    issues.push(...validateWorkflowGates(allRecords, projectConfig));
+  }
 
-    for (const reference of new Set(references)) {
-      if (reference === record.id) {
+  for (const record of allRecords) {
+    const references = [
+      ...record.references,
+      ...(record.content.match(ARTIFACT_REFERENCE_PATTERN) ?? []).map((id): ArtifactReference => ({
+        id,
+        field: "body"
+      }))
+    ];
+    const seenReferences = new Set<string>();
+
+    for (const reference of references) {
+      const key = `${reference.field}:${reference.id}`;
+      if (seenReferences.has(key) || reference.id === record.id) continue;
+      seenReferences.add(key);
+
+      const target = recordsById.get(reference.id);
+      if (!target) {
+        issues.push({
+          file: record.file,
+          message: `Reference ${reference.id} does not match an existing artifact.`
+        });
         continue;
       }
 
-      if (!recordsById.has(reference)) {
+      if (
+        reference.expectedPrefixes &&
+        !reference.expectedPrefixes.includes(target.prefix)
+      ) {
         issues.push({
           file: record.file,
-          message: `Reference ${reference} does not match an existing artifact.`
+          message: `Reference ${reference.id} in ${reference.field} must target ${reference.expectedPrefixes.join(" or ")} artifact(s).`
         });
       }
     }

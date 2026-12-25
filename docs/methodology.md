@@ -1,8 +1,8 @@
-# NodeWeave Methodology
+# codesdlc Methodology
 
 ## 1. Purpose
 
-This document defines the shared method NodeWeave uses to guide human and AI agent collaboration throughout the software development lifecycle.
+This document defines the shared method codesdlc uses to guide human and AI agent collaboration throughout the software development lifecycle.
 
 The methodology is independent of any particular coding agent, model, programming language, framework, or project management platform. Agent-specific adapters may change how the process is presented or invoked, but they must not redefine its core responsibilities, artifacts, or approval requirements.
 
@@ -10,7 +10,7 @@ The process is artifact-driven. Important requirements, decisions, plans, tests,
 
 ## 2. Core operating model
 
-NodeWeave separates the work into five concerns:
+codesdlc separates the work into five concerns:
 
 1. **People and responsibilities:** who proposes, performs, reviews, and approves work.
 2. **Lifecycle:** the stages a change moves through.
@@ -188,7 +188,7 @@ The human decides whether a backlog item should become a formal change request. 
 
 ## 14. Change profiles and proportionality
 
-NodeWeave should support configurable profiles rather than forcing every change through the same amount of process.
+codesdlc should support configurable profiles rather than forcing every change through the same amount of process.
 
 A starting set of profiles could be:
 

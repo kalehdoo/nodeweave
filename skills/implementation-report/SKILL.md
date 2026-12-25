@@ -1,6 +1,6 @@
 ---
 name: implementation-report
-description: Produce an evidence-based report of completed or attempted NodeWeave implementation work for human validation and lifecycle tracking.
+description: Produce an evidence-based report of completed or attempted codesdlc implementation work for human validation and lifecycle tracking.
 ---
 
 # Implementation Report
@@ -10,6 +10,14 @@ description: Produce an evidence-based report of completed or attempted NodeWeav
 Create a concise, auditable account of what changed, what was verified, what remains open, and what requires human attention.
 
 The report records evidence. It does not grant approval or declare human validation complete.
+
+## When to use
+
+Use after implementation work has been attempted, when the result and evidence need to be handed off for review or human validation.
+
+## When not to use
+
+Do not use this report to substitute for code review, human approval, or human validation, and do not claim those activities occurred without recorded evidence.
 
 ## Required evidence
 

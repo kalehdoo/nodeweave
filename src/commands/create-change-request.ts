@@ -74,36 +74,14 @@ async function collectInput(
   session: PromptSession
 ): Promise<ChangeRequestInput> {
   const title = await askLine(session, "Title", "", true);
-  const requestedBy = await askLine(session, "Requested by", "", true);
-  const priority = await askLine(session, "Priority", "medium");
+  const createdBy = await askLine(session, "Created by", "", true);
   const type = await askLine(session, "Type", "feature");
 
   return {
     title,
-    requestedBy,
-    priority,
+    createdBy,
     type,
-    originalRequest: await askMultiline(
-      session,
-      "Original request",
-      true
-    ),
-    background: await askMultiline(session, "Background and motivation"),
-    expectedOutcome: await askMultiline(session, "Expected outcome"),
-    businessImpact: await askMultiline(session, "Business or user impact"),
-    inScope: await askMultiline(session, "In scope"),
-    outOfScope: await askMultiline(session, "Out of scope"),
-    constraints: await askMultiline(session, "Constraints and preferences"),
-    relatedDocuments: await askLine(
-      session,
-      "Related documents (optional)"
-    ),
-    relatedIssues: await askLine(session, "Related issues (optional)"),
-    relatedDecisions: await askLine(
-      session,
-      "Related decisions (optional)"
-    ),
-    openQuestions: await askMultiline(session, "Open questions")
+    requestText: await askMultiline(session, "Request details", true)
   };
 }
 
@@ -126,7 +104,7 @@ export function registerCreateChangeRequestCommand(
       };
 
       try {
-        console.log("\nCreate a NodeWeave change request\n");
+        console.log("\nCreate a codesdlc change request\n");
         const input = await collectInput(session);
         const confirmation = await askLine(
           session,

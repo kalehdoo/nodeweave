@@ -13,6 +13,7 @@
     "policies/",
     "schemas/",
     "skills/",
+    "examples/",
     "adapters/",
     "README.md",
     "LICENSE",

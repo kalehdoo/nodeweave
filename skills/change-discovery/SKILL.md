@@ -45,7 +45,7 @@ Inspect relevant sources, as applicable:
 1. The original change request and its history.
 2. `AGENTS.md`, `CLAUDE.md`, or other applicable agent entry points.
 3. `PROJECT_RULES.md` and `sdlc/AGENT_RULES.md`.
-4. NodeWeave configuration and lifecycle documentation.
+4. codesdlc configuration and lifecycle documentation.
 5. Product, design, architecture, and development documentation.
 6. Accepted PDRs relevant to the change.
 7. Existing specifications, plans, tasks, and backlog items that may overlap.
@@ -196,7 +196,7 @@ Do not create an approved specification as part of this skill. A specification i
 
 ## Governance
 
-Follow `PROJECT_RULES.md`, `sdlc/AGENT_RULES.md`, the active NodeWeave configuration, and the applicable artifact standards.
+Follow `PROJECT_RULES.md`, `sdlc/AGENT_RULES.md`, the active codesdlc configuration, and the applicable artifact standards.
 
 In particular:
 

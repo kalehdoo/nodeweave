@@ -1,10 +1,10 @@
-# NodeWeave CLI Design
+# codesdlc CLI Design
 
 ## 1. Purpose
 
-The NodeWeave CLI installs, configures, validates, and maintains the NodeWeave framework within software projects.
+The codesdlc CLI installs, configures, validates, and maintains the codesdlc framework within software projects.
 
-It should make NodeWeave easy to adopt without requiring users to understand its internal implementation.
+It should make codesdlc easy to adopt without requiring users to understand its internal implementation.
 
 The CLI is an installer and project-management utility. It does not own or execute the entire SDLC methodology.
 
@@ -21,14 +21,14 @@ The CLI is an installer and project-management utility. It does not own or execu
 
 ## 3. Commands
 
-### `nodeweave init`
+### `codesdlc init`
 
-Initializes NodeWeave in a project.
+Initializes codesdlc in a project.
 
 Responsibilities:
 
 - Detect whether the current directory is a project.
-- Detect existing NodeWeave configuration.
+- Detect existing codesdlc configuration.
 - Identify supported coding agents.
 - Ask whether the project is greenfield or brownfield.
 - Configure workflow preferences.
@@ -40,23 +40,23 @@ Responsibilities:
 
 Examples:
 
-    npx nodeweave init
+    npx codesdlc init
 
-    npx nodeweave init --agents codex,claude
+    npx codesdlc init --agents codex,claude
 
-    npx nodeweave init --template greenfield
+    npx codesdlc init --template greenfield
 
-    npx nodeweave init --template brownfield
+    npx codesdlc init --template brownfield
 
 If an existing file would be modified, ask for permission. Never overwrite project documentation or agent instructions silently.
 
-### `nodeweave doctor`
+### `codesdlc doctor`
 
-Checks the NodeWeave installation and project environment.
+Checks the codesdlc installation and project environment.
 
 Responsibilities:
 
-- Check NodeWeave configuration.
+- Check codesdlc configuration.
 - Check required directories.
 - Check installed skills.
 - Check agent entrypoint files.
@@ -66,9 +66,9 @@ Responsibilities:
 
 The command should distinguish errors, warnings, and informational messages.
 
-### `nodeweave validate`
+### `codesdlc validate`
 
-Validates NodeWeave project artifacts and configuration.
+Validates codesdlc project artifacts and configuration.
 
 Responsibilities:
 
@@ -83,9 +83,9 @@ Responsibilities:
 
 Validation must not modify project files.
 
-### `nodeweave update`
+### `codesdlc update`
 
-Updates the installed NodeWeave framework.
+Updates the installed codesdlc framework.
 
 Responsibilities:
 
@@ -98,11 +98,11 @@ Responsibilities:
 
 Never silently overwrite customized skills, rules, templates, or configuration.
 
-### `nodeweave version`
+### `codesdlc version`
 
 Displays the installed CLI and framework versions.
 
-### `nodeweave help`
+### `codesdlc help`
 
 Displays available commands and usage information.
 
@@ -110,7 +110,7 @@ Displays available commands and usage information.
 
 The CLI should guide users through initialization with focused questions.
 
-It should not require users to understand every NodeWeave configuration option.
+It should not require users to understand every codesdlc configuration option.
 
 For example:
 
@@ -131,7 +131,7 @@ All major initialization options should be configurable through command-line arg
 
 Example:
 
-    npx nodeweave init \
+    npx codesdlc init \
       --template brownfield \
       --agents codex,claude \
       --primary codex \
@@ -145,7 +145,7 @@ If an operation would overwrite an existing file, require an explicit overwrite 
 
 ## 6. Agent installation
 
-Canonical skills are maintained in the NodeWeave repository.
+Canonical skills are maintained in the codesdlc repository.
 
 The CLI copies skills into the appropriate agent-specific directories.
 
@@ -227,7 +227,7 @@ CLI development should be incremental.
 Potential future capabilities:
 
 - Additional coding-agent adapters.
-- Project migration between NodeWeave versions.
+- Project migration between codesdlc versions.
 - Artifact generation utilities.
 - Workflow status summaries.
 - CI/CD integration.

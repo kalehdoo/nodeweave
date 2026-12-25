@@ -15,7 +15,7 @@ export function getFrameworkRoot(): string {
     const parent = resolve(current, "..");
 
     if (parent === current) {
-      throw new Error("Could not locate the NodeWeave package directory.");
+      throw new Error("Could not locate the codesdlc package directory.");
     }
 
     current = parent;

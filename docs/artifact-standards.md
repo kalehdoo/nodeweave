@@ -1,8 +1,8 @@
-# NodeWeave Artifact Standards
+# codesdlc Artifact Standards
 
 ## 1. Purpose
 
-This document defines the common conventions for NodeWeave artifacts: their purpose, identifiers, metadata, ownership, status, and relationships.
+This document defines the common conventions for codesdlc artifacts: their purpose, identifiers, metadata, ownership, status, and relationships.
 
 The initial format is Markdown for human-readable content, with YAML frontmatter for structured metadata where useful. Machine-readable indexes and configuration may use YAML or JSON.
 
@@ -49,7 +49,7 @@ project-root/
 ├── sdlc/
 │   ├── AGENT_RULES.md
 │   ├── config/
-│   │   └── nodeweave.yml
+│   │   └── codesdlc.yml
 │   ├── registry/
 │   │   ├── change-requests/
 │   │   │   ├── index.yml
@@ -74,7 +74,7 @@ project-root/
 
 This is a recommended default, not a requirement to reorganize an existing project. The installer should detect existing documentation and conventions and allow paths to be configured.
 
-The framework's own canonical skills and internal tooling belong in the NodeWeave repository, not in the target project's `sdlc/` artifact directories.
+The framework's own canonical skills and internal tooling belong in the codesdlc repository, not in the target project's `sdlc/` artifact directories.
 
 ## 4. Artifact types and identifiers
 
@@ -129,7 +129,7 @@ id: SPEC-0001
 type: specification
 title: Add customer export
 status: draft
-created: 2026-01-15
+created_at: 2026-01-15
 created_by: agent
 change_request: CR-0001
 version: 1
@@ -144,12 +144,12 @@ Common fields:
 | `type` | Artifact type |
 | `title` | Short descriptive title |
 | `status` | Current lifecycle status |
-| `created` | Creation date |
+| `created_at` | Creation date |
 | `created_by` | Human or agent identifier |
-| `updated` | Most recent meaningful update, when tracked |
+| `updated_at` | Most recent meaningful update, when tracked |
 | `version` | Artifact version where approval or revision history matters |
 | `change_request` | Related change request, when applicable |
-| `references` | Related artifact IDs, when useful |
+| `related_artifacts` | Related artifact IDs, when useful; shape may be a list or typed map |
 
 Dates should use ISO 8601 format. Use a full timestamp with timezone when the exact time matters, especially for approval records.
 
@@ -207,6 +207,7 @@ Suggested starting values:
 | Task | `todo`, `in_progress`, `blocked`, `in_review`, `completed`, `cancelled` |
 | Test plan | `draft`, `in_review`, `approved`, `superseded` |
 | PDR | `proposed`, `accepted`, `rejected`, `superseded` |
+| CDR | `proposed`, `accepted`, `rejected`, `superseded` |
 | Implementation report | `draft`, `final` |
 | Review | `in_progress`, `completed` |
 | Approval | `pending`, `approved`, `rejected`, `changes_requested` |
@@ -262,49 +263,29 @@ A task should reference its parent plan and specification. A test plan should re
 
 ## 11. Change request standard
 
-A change request records the human's original request.
+A change request is intentionally a small intake record, not a full specification. Capture the human's request as written and keep discovery, requirements, scope analysis, risks, and open questions in the appropriate downstream artifacts.
 
-Suggested sections:
+The starter template is:
 
 ```markdown
 ---
 id: CR-0001
 title: Short request title
-status: open
 created_at: YYYY-MM-DD
-updated_at: YYYY-MM-DD
 version: 1
-requested_by: human
-priority: medium
+created_by: human
 type: feature
+status: open
 ---
 
-# Change Request: Short request title
+> This section is human-owned. Agents must not rewrite or replace the CR request.
 
-## 1. Original request
+## Request Details
 
-Preserve the requestor's description and intent.
-
-## 2. Background and motivation
-
-## 3. Expected outcome
-
-## 4. Business or user impact
-
-## 5. Scope
-
-### In scope
-
-### Out of scope
-
-## 6. Constraints and preferences
-
-## 7. References
-
-## 8. Open questions
-
-## 9. Change history
+The requestor's original request, preserved in their words.
 ```
+
+Keep the metadata and request body concise. `related_artifacts` may be added as an optional list of artifact IDs when links already exist; it is not required to create a CR. Do not require priority, background, impact, scope, constraints, or open questions at intake. Agents can identify and record those during discovery without editing the original request.
 
 Suggested request types include:
 
@@ -484,7 +465,7 @@ An index should not become a second source of truth for detailed artifact conten
 
 ## 19. Validation expectations
 
-Future NodeWeave tooling should be able to check at least:
+Future codesdlc tooling should be able to check at least:
 
 - Required metadata fields are present.
 - IDs are unique and follow configured conventions.

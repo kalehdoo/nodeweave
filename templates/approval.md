@@ -2,6 +2,7 @@
 id: APPROVAL-0001
 title: ""
 status: pending
+version: 1
 artifact_type: specification
 artifact_id: SPEC-0001
 artifact_version: 1

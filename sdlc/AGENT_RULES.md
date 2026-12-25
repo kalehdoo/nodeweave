@@ -1,4 +1,4 @@
-# NodeWeave SDLC Agent Rules
+# codesdlc SDLC Agent Rules
 
 ## Purpose
 
@@ -6,7 +6,7 @@ These rules govern how AI agents participate in the project's Software Developme
 
 These rules do not replace `PROJECT_RULES.md`. Project rules define engineering conventions. This document defines process, artifact ownership, review, approval, and implementation boundaries.
 
-The configured NodeWeave workflow determines which phases and approval gates apply to a change. An agent must not bypass a required gate.
+The configured codesdlc workflow determines which phases and approval gates apply to a change. An agent must not bypass a required gate.
 
 ## Core operating rules
 
@@ -101,7 +101,7 @@ A reviewer must not modify the reviewed artifact or code merely to make its own 
 
 ## Approval gates
 
-The standard NodeWeave workflow uses these human approval boundaries:
+The standard codesdlc workflow uses these human approval boundaries:
 
 ### Gate 1: Specification approval
 
@@ -213,7 +213,7 @@ Do not hide a blocker by changing a status or reporting partial work as complete
 
 ## Lightweight workflow
 
-NodeWeave supports proportionate workflows. The active configuration may define a lightweight path for trivial changes, such as a typo correction or a narrowly scoped documentation fix.
+codesdlc supports proportionate workflows. The active configuration may define a lightweight path for trivial changes, such as a typo correction or a narrowly scoped documentation fix.
 
 A lightweight path may reduce the number of artifacts or reviews, but it does not authorize an agent to:
 

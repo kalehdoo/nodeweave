@@ -1,18 +1,18 @@
-# NodeWeave
+# codesdlc
 
 **An open, agent-agnostic framework for human-governed Agentic SDLC.**
 
-NodeWeave helps people and AI coding agents work together through a structured, traceable software development lifecycle. It provides a shared methodology, reusable skills, standard project artifacts, and lightweight tooling that can be adapted to different coding agents and technology stacks.
+codesdlc helps people and AI coding agents work together through a structured, traceable software development lifecycle. It provides a shared methodology, reusable skills, standard project artifacts, and lightweight tooling that can be adapted to different coding agents and technology stacks.
 
 The goal is straightforward: help teams move from an idea or change request to a reviewed, tested, and validated implementation without losing the reasoning, decisions, or human oversight along the way.
 
-> NodeWeave is designed to make agent-assisted software development more deliberate, understandable, and accountable. It does not aim to remove people from the engineering process.
+> codesdlc is designed to make agent-assisted software development more deliberate, understandable, and accountable. It does not aim to remove people from the engineering process.
 
-## Why NodeWeave?
+## Why codesdlc?
 
 AI coding agents can produce code quickly, but speed alone does not guarantee that the right problem is being solved. Requirements may be incomplete, assumptions may go unchallenged, decisions may be lost in chat history, and implementation may begin before scope and tests are clear.
 
-NodeWeave addresses these problems by making the engineering process explicit:
+codesdlc addresses these problems by making the engineering process explicit:
 
 - Understand the project and the problem before proposing a solution.
 - Align with the human on intent, scope, assumptions, and constraints.
@@ -21,9 +21,9 @@ NodeWeave addresses these problems by making the engineering process explicit:
 - Keep implementation traceable to the request and approved specification.
 - Support different AI agents without making the methodology dependent on one vendor.
 
-## What NodeWeave provides
+## What codesdlc provides
 
-NodeWeave is being developed around four complementary parts:
+codesdlc is being developed around four complementary parts:
 
 | Part | Purpose |
 |---|---|
@@ -49,17 +49,17 @@ A typical change moves through the following stages. The exact workflow can be c
 9. **Review and verify** the implementation, run the required tests, and address findings.
 10. **Validate and report** the result, including changes made, tests run, deviations, and deferred work.
 
-Not every change needs the same level of ceremony. A typo correction should not require the same process as a database redesign. NodeWeave will support configurable workflows and approval requirements based on change type and risk.
+Not every change needs the same level of ceremony. A typo correction should not require the same process as a database redesign. codesdlc will support configurable workflows and approval requirements based on change type and risk.
 
 ### Creating a change request
 
-From the root of a NodeWeave-enabled project, run:
+From the root of a codesdlc-enabled project, run:
 
 ```sh
-nodeweave create-change-request
+codesdlc create-change-request
 ```
 
-The interactive prompts populate the project's change-request template when it uses the supported placeholders, otherwise the bundled template. NodeWeave assigns the next project-wide `CR-NNNN` ID, creates a slugged Markdown file under the current year's change-request directory, and updates both the yearly and root indexes. Existing IDs and files are checked before writing; if another creation is already in progress, retry after it finishes.
+The interactive prompts populate the project's change-request template when it uses the supported placeholders, otherwise the bundled template. codesdlc assigns the next project-wide `CR-NNNN` ID, creates a slugged Markdown file under the current year's change-request directory, and updates both the yearly and root indexes. Existing IDs and files are checked before writing; if another creation is already in progress, retry after it finishes.
 
 ## Design goals
 
@@ -73,7 +73,7 @@ The interactive prompts populate the project's change-request template when it u
 
 ## Repository status
 
-NodeWeave is in its initial design and development stage. The repository is establishing the methodology and standards before the full set of skills, templates, adapters, and command-line tooling is implemented.
+codesdlc is in its initial design and development stage. The repository is establishing the methodology and standards before the full set of skills, templates, adapters, and command-line tooling is implemented.
 
 Planned development areas include:
 
@@ -86,12 +86,20 @@ Planned development areas include:
 
 Until these components are implemented and documented, treat the framework as work in progress rather than a production-ready tool.
 
+## Working example
+
+The [`examples/sample-project`](examples/sample-project) directory contains a small, complete customer CSV export change: a minimal CR, linked decision/specification/plan/task/test plan, review, approval, report, and project configuration. Use it as a reference for the on-disk artifact format or as a validation fixture:
+
+```sh
+codesdlc validate --directory examples/sample-project
+```
+
 ## Repository structure
 
 The repository will evolve, but the planned top-level organization is:
 
 ```text
-nodeweave/
+codesdlc/
 ├── README.md
 ├── LICENSE
 ├── CONTRIBUTING.md
@@ -105,11 +113,11 @@ nodeweave/
 └── tests/                 # Framework and CLI tests
 ```
 
-The canonical skills and methodology will remain in the NodeWeave repository. Installation into a target project may copy or adapt the relevant files into the locations expected by the selected coding agents.
+The canonical skills and methodology will remain in the codesdlc repository. Installation into a target project may copy or adapt the relevant files into the locations expected by the selected coding agents.
 
 ## Guiding documents
 
-- [Vision](docs/vision.md): the problem NodeWeave exists to solve and the future it aims to enable.
+- [Vision](docs/vision.md): the problem codesdlc exists to solve and the future it aims to enable.
 - [Principles](docs/principles.md): the rules that guide framework design and behavior.
 
 ## Contributing
@@ -122,4 +130,4 @@ Contribution instructions will be added as the project structure and development
 
 ## License
 
-NodeWeave is distributed under the MIT License. See [LICENSE](LICENSE).
+codesdlc is distributed under the MIT License. See [LICENSE](LICENSE).

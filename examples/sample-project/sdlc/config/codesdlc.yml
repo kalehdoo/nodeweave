@@ -1,50 +1,41 @@
 version: 1
 
 project:
-  name: ""
+  name: Sample Customer Export Project
   type: brownfield # greenfield | brownfield
-  description: ""
+  description: Reference project demonstrating a small, traceable feature change.
 
 framework:
   methodology: standard
 
 workflow:
-  profile: standard # trivial | standard | high_impact
-
+  profile: standard
   discovery:
     require_alignment: true
     review_project_context: true
-
   specification:
     required: true
     require_agent_review: true
     require_human_approval: true
-
   implementation_plan:
     required: true
     require_agent_review: true
     require_human_approval: true
-
   task_generation:
     required: true
-
   test_plan:
     required: true
     require_agent_review: true
     require_human_approval: true
-
   implementation:
     require_approved_readiness: true
     require_ticket_tracking: true
     require_tests: true
-
   code_review:
     required: true
     prefer_independent_reviewer: true
-
   human_validation:
     required: true
-
   implementation_report:
     required: true
 
@@ -52,11 +43,36 @@ agents:
   primary: ""
   reviewer: ""
 
+project_files:
+  readme: README.md
+  contributing: CONTRIBUTING.md
+  changelog: CHANGELOG.md
+  license: LICENSE
+  project_rules: PROJECT_RULES.md
+  agent_instructions:
+    codex: AGENTS.md
+    claude: CLAUDE.md
+
+documentation:
+  root: docs
+  files:
+    product: product.md
+    design: design.md
+    architecture: architecture.md
+    project_rules: PROJECT_RULES.md
+    agent_rules: sdlc/AGENT_RULES.md
+  directories:
+    product: docs/product
+    design: docs/design
+    architecture: docs/architecture
+    decisions: docs/decisions
+    development: docs/development
+
 artifacts:
   root: sdlc
-
   directories:
     change_requests: registry/change-requests
+    change_decisions: decisions
     agent_backlog: registry/agent-backlog
     specifications: specifications
     plans: plans
@@ -65,10 +81,13 @@ artifacts:
     reviews: reviews
     approvals: approvals
     reports: reports
-
   decisions:
-    root: docs/decisions
-    prefix: PDR
+    project:
+      root: docs/decisions
+      prefix: PDR
+    change:
+      root: decisions
+      prefix: CDR
 
 numbering:
   change_request: CR
@@ -80,15 +99,13 @@ numbering:
   review: REVIEW
   approval: APPROVAL
   report: REPORT
-  decision: PDR
+  project_decision: PDR
+  change_decision: CDR
 
 skills:
-  source: nodeweave
+  source: codesdlc
   installation: copy
 
-documentation:
-  project_rules: PROJECT_RULES.md
-  agent_rules: sdlc/AGENT_RULES.md
-  product: product.md
-  design: design.md
-  architecture: architecture.md
+catalog:
+  enabled: true
+  path: .codesdlc/internal/artifact-catalog.yml

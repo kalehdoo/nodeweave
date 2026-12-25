@@ -1,14 +1,14 @@
-# NodeWeave Skills Catalog
+# codesdlc Skills Catalog
 
 ## Purpose
 
-This document defines the planned skill set for NodeWeave. Skills provide focused instructions for activities in the NodeWeave lifecycle.
+This document defines the planned skill set for codesdlc. Skills provide focused instructions for activities in the codesdlc lifecycle.
 
 The catalog is a roadmap, not a claim that every listed skill is already implemented. A skill becomes available when its canonical directory and `SKILL.md` have been added under `skills/` and tested.
 
 ## Skill design
 
-NodeWeave skills follow `docs/skill-standards.md`.
+codesdlc skills follow `docs/skill-standards.md`.
 
 - Each skill has one primary responsibility.
 - Skills use the shared methodology, artifact standards, and governance rules.
@@ -101,7 +101,7 @@ A skill may invoke or recommend a tool, but it must not pretend that a determini
 
 ## General-purpose alignment
 
-NodeWeave's core focus is engineering change. The `change-discovery` skill can be reused for many engineering requests, but NodeWeave does not need to include a generic `grill-me` skill in its initial core.
+codesdlc's core focus is engineering change. The `change-discovery` skill can be reused for many engineering requests, but codesdlc does not need to include a generic `grill-me` skill in its initial core.
 
 A general-purpose alignment skill may be added later if it has a clear use outside the SDLC. Documentation-aware alignment is already part of the `change-discovery` workflow: the agent inspects relevant project knowledge before asking the human to resolve important uncertainties.
 
@@ -115,4 +115,4 @@ When adding or changing a skill:
 4. Update this catalog.
 5. Add examples or tests where practical.
 6. Check affected adapters and references.
-7. Describe the change in the release notes when NodeWeave is released.
+7. Describe the change in the release notes when codesdlc is released.

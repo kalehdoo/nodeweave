@@ -4,7 +4,7 @@
 
 These rules define the engineering conventions for this project. They apply to human contributors and AI agents working in the repository.
 
-Project rules describe how work must be carried out in this project. NodeWeave SDLC rules describe how changes move through the review, approval, implementation, and validation process. See `sdlc/AGENT_RULES.md` for process governance.
+Project rules describe how work must be carried out in this project. codesdlc SDLC rules describe how changes move through the review, approval, implementation, and validation process. See `sdlc/AGENT_RULES.md` for process governance.
 
 ## Authority and precedence
 
@@ -13,7 +13,7 @@ Follow the applicable instructions in this order:
 1. Platform, security, and legal restrictions.
 2. Human-approved project rules.
 3. Accepted Project Decision Records (PDRs).
-4. NodeWeave SDLC operating rules.
+4. codesdlc SDLC operating rules.
 5. The approved specification for the current change.
 6. The approved implementation plan and tasks.
 7. Advisory guidance and agent recommendations.

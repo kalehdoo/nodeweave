@@ -9,6 +9,14 @@ description: Independently review implementation changes against the approved sp
 
 Assess whether a change is correct, maintainable, secure, testable, and consistent with the approved work. Review is an independent assessment, not an approval gate.
 
+## When to use
+
+Use after implementation and before human validation, when the change has an approved scope and reviewable code and verification evidence.
+
+## When not to use
+
+Do not use this skill to review a request or draft specification, grant human approval, or validate behavior with end users. Use the corresponding lifecycle activity instead.
+
 ## Independence
 
 Review the actual changes and evidence. Do not rely only on the implementation author's summary.

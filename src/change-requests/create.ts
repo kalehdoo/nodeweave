@@ -3,32 +3,41 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
-  renameSync,
   rmdirSync,
   unlinkSync,
   writeFileSync
 } from "node:fs";
-import { randomUUID } from "node:crypto";
-import { isAbsolute, join, relative, resolve } from "node:path";
+
+import { join, resolve } from "node:path";
 import { parse, stringify } from "yaml";
 import { getFrameworkRoot } from "../utils/paths.js";
+import { findProjectConfigPath } from "../core/config.js";
+import {
+  artifactSequence,
+  assertArtifactId,
+  nextArtifactId
+} from "../core/artifact-ids.js";
+import {
+  resolveArtifactDirectoryPath,
+  resolveSelectedProjectPath
+} from "../core/config.js";
+import {
+  createRootRegistry,
+  createYearRegistry,
+  isRootRegistry,
+  isYearRegistry,
+  registerYear,
+  type RootRegistry,
+  type YearRegistry,
+  writeRegistryFile,
+  writeRegistryTextFile
+} from "../core/registry.js";
 
 export interface ChangeRequestInput {
   title: string;
-  requestedBy: string;
-  priority: string;
+  createdBy: string;
   type: string;
-  originalRequest: string;
-  background: string;
-  expectedOutcome: string;
-  businessImpact: string;
-  inScope: string;
-  outOfScope: string;
-  constraints: string;
-  relatedDocuments: string;
-  relatedIssues: string;
-  relatedDecisions: string;
-  openQuestions: string;
+  requestText: string;
 }
 
 export interface CreatedChangeRequest {
@@ -36,21 +45,6 @@ export interface CreatedChangeRequest {
   filePath: string;
 }
 
-interface YearEntry {
-  year: number;
-  path: string;
-}
-
-interface YearRegistry {
-  version: 1;
-  year: number;
-  items: unknown[];
-}
-
-interface RootRegistry {
-  version: 1;
-  years: YearEntry[];
-}
 
 interface ProjectConfig {
   artifacts?: {
@@ -67,18 +61,8 @@ interface ProjectConfig {
 const TEMPLATE_PLACEHOLDERS = [
   "{{title}}",
   "{{created_at}}",
-  "{{requested_by}}",
-  "{{original_request}}",
-  "{{background}}",
-  "{{expected_outcome}}",
-  "{{business_impact}}",
-  "{{in_scope}}",
-  "{{out_of_scope}}",
-  "{{constraints}}",
-  "{{related_documents}}",
-  "{{related_issues}}",
-  "{{related_decisions}}",
-  "{{open_questions}}"
+  "{{created_by}}",
+  "{{request_text}}"
 ];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -93,9 +77,9 @@ function getRegistryConfig(projectDirectory: string): {
   directory: string;
   prefix: string;
 } {
-  const configPath = join(
+  const configPath = resolveSelectedProjectPath(
     projectDirectory,
-    "sdlc/config/nodeweave.yml"
+    findProjectConfigPath(projectDirectory)
   );
 
   if (!existsSync(configPath)) {
@@ -111,14 +95,14 @@ function getRegistryConfig(projectDirectory: string): {
     parsed = parse(readFileSync(configPath, "utf8"));
   } catch (error) {
     throw new Error(
-      `Unable to read NodeWeave configuration at ${configPath}: ${
+      `Unable to read codesdlc configuration at ${configPath}: ${
         error instanceof Error ? error.message : String(error)
       }`
     );
   }
 
   if (!isRecord(parsed)) {
-    throw new Error("NodeWeave configuration must be a YAML object.");
+    throw new Error("codesdlc configuration must be a YAML object.");
   }
 
   const config = parsed as ProjectConfig;
@@ -133,30 +117,15 @@ function getRegistryConfig(projectDirectory: string): {
     !configuredDirectory.trim()
   ) {
     throw new Error(
-      "NodeWeave configuration must define artifacts.root and artifacts.directories.change_requests."
+      "codesdlc configuration must define artifacts.root and artifacts.directories.change_requests."
     );
   }
 
-  const rootPath = resolve(projectDirectory, artifactRoot);
-  const directPath = resolve(projectDirectory, configuredDirectory);
-  const directRelativeToRoot = relative(rootPath, directPath);
-  const configuredPath =
-    directRelativeToRoot === "" ||
-    (!directRelativeToRoot.startsWith("..") &&
-      !isAbsolute(directRelativeToRoot))
-      ? directPath
-      : resolve(rootPath, configuredDirectory);
-  const relativeToProject = relative(projectDirectory, configuredPath);
-
-  if (
-    relativeToProject === ".." ||
-    relativeToProject.startsWith(`..${process.platform === "win32" ? "\\" : "/"}`) ||
-    isAbsolute(relativeToProject)
-  ) {
-    throw new Error(
-      "The configured change-request directory must be inside the project directory."
-    );
-  }
+  const configuredPath = resolveArtifactDirectoryPath(
+    projectDirectory,
+    artifactRoot,
+    configuredDirectory
+  );
 
   const prefix = config.numbering?.change_request ?? "CR";
 
@@ -265,20 +234,6 @@ function slugify(value: string): string {
   return slug || "change-request";
 }
 
-function listItems(value: string): string {
-  const lines = value
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean);
-
-  return lines.length > 0
-    ? lines.map((line) => `- ${line}`).join("\n")
-    : "- Not specified.";
-}
-
-function markdownTableCell(value: string): string {
-  return value.replaceAll("|", "\\|").replace(/\r?\n/g, " ");
-}
 
 function renderRequest(
   template: string,
@@ -291,32 +246,18 @@ function renderRequest(
   Object.assign(metadata, {
     id,
     title: input.title.trim(),
-    status: "open",
     created_at: date,
-    updated_at: date,
+    created_by: input.createdBy.trim(),
     version: 1,
-    requested_by: input.requestedBy.trim(),
-    priority: input.priority.trim(),
-    type: input.type.trim()
+    type: input.type.trim() || "feature",
+    status: "open"
   });
 
   const values: Record<string, string> = {
     "{{title}}": input.title.trim(),
     "{{created_at}}": date,
-    "{{requested_by}}": markdownTableCell(input.requestedBy.trim()),
-    "{{original_request}}": input.originalRequest.trim(),
-    "{{background}}": input.background.trim() || "Not provided.",
-    "{{expected_outcome}}": input.expectedOutcome.trim() || "Not provided.",
-    "{{business_impact}}": input.businessImpact.trim() || "Not provided.",
-    "{{in_scope}}": listItems(input.inScope),
-    "{{out_of_scope}}": listItems(input.outOfScope),
-    "{{constraints}}": input.constraints.trim() || "Not provided.",
-    "{{related_documents}}":
-      input.relatedDocuments.trim() || "None provided.",
-    "{{related_issues}}": input.relatedIssues.trim() || "None provided.",
-    "{{related_decisions}}":
-      input.relatedDecisions.trim() || "None provided.",
-    "{{open_questions}}": listItems(input.openQuestions)
+    "{{created_by}}": input.createdBy.trim(),
+    "{{request_text}}": input.requestText.trim()
   };
 
   let renderedBody = body;
@@ -338,33 +279,7 @@ function renderRequest(
   return `---\n${stringify(metadata).trimEnd()}\n---\n${renderedBody}`;
 }
 
-function idPattern(prefix: string): RegExp {
-  return new RegExp(`^${prefix}-(\\d{4,})$`);
-}
 
-function assertArtifactId(id: unknown, prefix: string, context: string): string {
-  if (typeof id !== "string") {
-    throw new Error(`${context} is missing a change-request ID.`);
-  }
-
-  if (id.startsWith(`${prefix}-`) && !idPattern(prefix).test(id)) {
-    throw new Error(`${context} contains an invalid change-request ID: ${id}`);
-  }
-
-  if (!idPattern(prefix).test(id)) {
-    throw new Error(`${context} contains an ID with the wrong prefix: ${id}`);
-  }
-
-  return id;
-}
-
-function emptyYearRegistry(year: number): YearRegistry {
-  return {
-    version: 1,
-    year,
-    items: []
-  };
-}
 
 function readYearRegistry(
   indexPath: string,
@@ -382,30 +297,18 @@ function readYearRegistry(
     );
   }
 
-  if (
-    !isRecord(parsed) ||
-    parsed.version !== 1 ||
-    parsed.year !== year ||
-    !Array.isArray(parsed.items)
-  ) {
+  if (!isYearRegistry(parsed, year)) {
     throw new Error(
       `Yearly change-request index ${indexPath} must contain version: 1, year: ${year}, and an items array.`
     );
   }
 
-  return {
-    version: 1,
-    year,
-    items: parsed.items
-  };
+  return parsed;
 }
 
 function readRootRegistry(indexPath: string): RootRegistry {
   if (!existsSync(indexPath)) {
-    return {
-      version: 1,
-      years: []
-    };
+    return createRootRegistry();
   }
 
   let parsed: unknown;
@@ -430,55 +333,13 @@ function readRootRegistry(indexPath: string): RootRegistry {
     );
   }
 
-  if (
-    !isRecord(parsed) ||
-    parsed.version !== 1 ||
-    !Array.isArray(parsed.years)
-  ) {
+  if (!isRootRegistry(parsed)) {
     throw new Error(
-      `Root change-request index ${indexPath} must contain version: 1 and a years array.`
+      `Root change-request index ${indexPath} must contain version: 1 and unique, valid YEAR/index.yml entries.`
     );
   }
 
-  const years: YearEntry[] = [];
-  const seenYears = new Set<number>();
-
-  for (const entry of parsed.years) {
-    if (!isRecord(entry)) {
-      throw new Error(`Root index ${indexPath} contains an invalid year entry.`);
-    }
-
-    const year = entry.year;
-
-    if (
-      typeof year !== "number" ||
-      !Number.isInteger(year) ||
-      year < 2000 ||
-      year > 9999 ||
-      entry.path !== `${year}/index.yml`
-    ) {
-      throw new Error(
-        `Root index ${indexPath} contains an invalid year entry; expected YEAR/index.yml.`
-      );
-    }
-
-    if (seenYears.has(year)) {
-      throw new Error(
-        `Root index ${indexPath} contains duplicate year ${year}.`
-      );
-    }
-
-    seenYears.add(year);
-    years.push({
-      year,
-      path: `${year}/index.yml`
-    });
-  }
-
-  return {
-    version: 1,
-    years
-  };
+  return parsed;
 }
 
 function collectFileIds(
@@ -489,7 +350,7 @@ function collectFileIds(
   const filenamePattern = new RegExp(
     `^${prefix}-\\d{4,}(?=-|\\.md$)`
   );
-  const metadataPattern = idPattern(prefix);
+
 
   function visit(currentDirectory: string): void {
     for (const entry of readdirSync(currentDirectory, {
@@ -534,14 +395,14 @@ function collectFileIds(
         if (isRecord(metadata) && typeof metadata.id === "string") {
           if (
             metadata.id.startsWith(`${prefix}-`) &&
-            !metadataPattern.test(metadata.id)
+            artifactSequence(metadata.id, prefix) === null
           ) {
             throw new Error(
               `Artifact ${filePath} contains an invalid change-request ID: ${metadata.id}`
             );
           }
 
-          if (metadataPattern.test(metadata.id)) {
+          if (artifactSequence(metadata.id, prefix) !== null) {
             ids.add(metadata.id);
           }
         }
@@ -645,21 +506,6 @@ function collectYearRegistries(
   return yearRegistries;
 }
 
-function atomicReplaceFile(path: string, content: string): void {
-  const temporaryPath = `${path}.${process.pid}.${randomUUID()}.tmp`;
-
-  try {
-    writeFileSync(temporaryPath, content, {
-      encoding: "utf8",
-      flag: "wx"
-    });
-    renameSync(temporaryPath, path);
-  } finally {
-    if (existsSync(temporaryPath)) {
-      unlinkSync(temporaryPath);
-    }
-  }
-}
 
 function restoreFile(path: string, original: string | null): void {
   if (original === null) {
@@ -670,37 +516,9 @@ function restoreFile(path: string, original: string | null): void {
     return;
   }
 
-  atomicReplaceFile(path, original);
+  writeRegistryTextFile(path, original);
 }
 
-function allocateNextId(
-  prefix: string,
-  fileIds: Map<string, string[]>,
-  yearRegistries: Map<number, YearRegistry>
-): string {
-  let highestId = 0;
-  const pattern = idPattern(prefix);
-
-  for (const id of fileIds.keys()) {
-    const match = id.match(pattern);
-    if (match) {
-      highestId = Math.max(highestId, Number(match[1]));
-    }
-  }
-
-  for (const registry of yearRegistries.values()) {
-    for (const item of registry.items) {
-      if (isRecord(item) && typeof item.id === "string") {
-        const match = item.id.match(pattern);
-        if (match) {
-          highestId = Math.max(highestId, Number(match[1]));
-        }
-      }
-    }
-  }
-
-  return `${prefix}-${String(highestId + 1).padStart(4, "0")}`;
-}
 
 function rollbackCreation(
   filePath: string,
@@ -748,12 +566,12 @@ export function createChangeRequest(
     throw new Error("A change-request title is required.");
   }
 
-  if (!input.requestedBy.trim()) {
-    throw new Error("A requester is required.");
+  if (!input.createdBy.trim()) {
+    throw new Error("A creator is required.");
   }
 
-  if (!input.originalRequest.trim()) {
-    throw new Error("The original request text is required.");
+  if (!input.requestText.trim()) {
+    throw new Error("The request text is required.");
   }
 
   const projectRoot = resolve(projectDirectory);
@@ -799,20 +617,18 @@ export function createChangeRequest(
     mkdirSync(currentYearDirectory, { recursive: true });
 
     const currentYearRegistry =
-      yearRegistries.get(year) ?? emptyYearRegistry(year);
+      yearRegistries.get(year) ?? createYearRegistry(year);
     yearRegistries.set(year, currentYearRegistry);
 
-    if (!rootRegistry.years.some((entry) => entry.year === year)) {
-      rootRegistry.years.push({
-        year,
-        path: `${year}/index.yml`
-      });
-    }
-
-    rootRegistry.years.sort((a, b) => a.year - b.year);
+    registerYear(rootRegistry, year);
 
     const fileIds = collectFileIds(registryDirectory, prefix);
-    const id = allocateNextId(prefix, fileIds, yearRegistries);
+    const indexedIds = [...yearRegistries.values()].flatMap((registry) =>
+      registry.items.flatMap((item) =>
+        isRecord(item) && typeof item.id === "string" ? [item.id] : []
+      )
+    );
+    const id = nextArtifactId(prefix, [...fileIds.keys(), ...indexedIds]);
     const filename = `${id}-${slugify(input.title)}.md`;
     const filePath = join(currentYearDirectory, filename);
     const request = renderRequest(template, id, input, date);
@@ -842,8 +658,8 @@ export function createChangeRequest(
       const rightId = isRecord(right) && typeof right.id === "string"
         ? right.id
         : "";
-      return Number(leftId.match(idPattern(prefix))?.[1] ?? 0) -
-        Number(rightId.match(idPattern(prefix))?.[1] ?? 0);
+      return (artifactSequence(leftId, prefix) ?? 0) -
+        (artifactSequence(rightId, prefix) ?? 0);
     });
 
     try {
@@ -868,8 +684,8 @@ export function createChangeRequest(
     }
 
     try {
-      atomicReplaceFile(yearIndexPath, stringify(currentYearRegistry));
-      atomicReplaceFile(rootIndexPath, stringify(rootRegistry));
+      writeRegistryFile(yearIndexPath, currentYearRegistry);
+      writeRegistryFile(rootIndexPath, rootRegistry);
     } catch (error) {
       rollbackCreation(
         filePath,

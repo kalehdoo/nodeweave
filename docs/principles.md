@@ -1,6 +1,6 @@
-# NodeWeave Principles
+# codesdlc Principles
 
-These principles guide the design of NodeWeave itself and the behavior expected when projects use the framework. They are intended to remain stable as implementation details, supported agents, and tooling evolve.
+These principles guide the design of codesdlc itself and the behavior expected when projects use the framework. They are intended to remain stable as implementation details, supported agents, and tooling evolve.
 
 ## 1. Human-governed, agent-assisted
 
@@ -154,7 +154,7 @@ Avoid filler, repetition, inflated language, and unsupported claims. A document 
 
 ## 14. Fit into existing projects
 
-NodeWeave should adapt to the project's existing structure, conventions, tools, and documentation.
+codesdlc should adapt to the project's existing structure, conventions, tools, and documentation.
 
 It should inspect before creating. It should reuse existing standards and components where appropriate, avoid unnecessary dependencies, and never overwrite project files without explicit permission.
 

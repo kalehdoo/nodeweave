@@ -20,7 +20,7 @@ const cliPath = resolve(repositoryRoot, "dist/cli.js");
 
 function createProject() {
   const projectRoot = mkdtempSync(
-    join(tmpdir(), "nodeweave-change-request-")
+    join(tmpdir(), "codesdlc-change-request-")
   );
   const registryDirectory = join(
     projectRoot,
@@ -35,7 +35,7 @@ function createProject() {
   );
 
   writeFileSync(
-    join(projectRoot, "sdlc/config/nodeweave.yml"),
+    join(projectRoot, "sdlc/config/codesdlc.yml"),
     `version: 1
 artifacts:
   root: sdlc
@@ -60,46 +60,17 @@ numbering:
 function promptInput(options = {}) {
   const {
     title = "Add a customer export",
-    requestedBy = "Project owner",
-    priority = "",
-    type = "",
-    originalRequest = ["Export customer data", "as a CSV file."],
-    background = [],
-    expectedOutcome = [],
-    businessImpact = [],
-    inScope = [],
-    outOfScope = [],
-    constraints = [],
-    relatedDocuments = "",
-    relatedIssues = "",
-    relatedDecisions = "",
-    openQuestions = [],
+    createdBy = "Project owner",
+    type = "feature",
+    requestText = ["Export customer data", "as a CSV file."],
     confirmation = "yes"
   } = options;
 
   return [
     title,
-    requestedBy,
-    priority,
+    createdBy,
     type,
-    ...originalRequest,
-    "",
-    ...background,
-    "",
-    ...expectedOutcome,
-    "",
-    ...businessImpact,
-    "",
-    ...inScope,
-    "",
-    ...outOfScope,
-    "",
-    ...constraints,
-    "",
-    relatedDocuments,
-    relatedIssues,
-    relatedDecisions,
-    ...openQuestions,
+    ...requestText,
     "",
     confirmation,
     ""
@@ -150,6 +121,26 @@ Existing content.
   );
 }
 
+test("creates change requests in the configured non-default directory", () => {
+  const projectRoot = createProject();
+  try {
+    const customDirectory = join(projectRoot, "sdlc/requests");
+    mkdirSync(customDirectory, { recursive: true });
+    writeFileSync(join(customDirectory, "index.yml"), "version: 1\nyears: []\n");
+    writeFileSync(
+      join(projectRoot, "sdlc/config/codesdlc.yml"),
+      `version: 1\nartifacts:\n  root: sdlc\n  directories:\n    change_requests: requests\nnumbering:\n  change_request: CR\n`
+    );
+
+    const result = runCreate(projectRoot);
+    assert.equal(result.status, 0, result.output);
+    assert.match(result.output, /sdlc\/requests\//);
+    assert.ok(existsSync(join(customDirectory, String(new Date().getFullYear()), "index.yml")));
+  } finally {
+    cleanup(projectRoot);
+  }
+});
+
 test("creates a templated request and updates both yearly indexes", () => {
   const projectRoot = createProject();
 
@@ -191,25 +182,18 @@ years:
       projectRoot,
       promptInput({
         title: "Add Café Export API",
-        requestedBy: "Morgan",
-        priority: "high",
+        createdBy: "Morgan",
         type: "enhancement",
-        originalRequest: ["Add a stable export endpoint."],
-        background: ["Customers currently export records manually."],
-        expectedOutcome: ["Export data through a documented API."],
-        businessImpact: ["Reduce manual work."],
-        inScope: ["CSV endpoint", "Pagination"],
-        outOfScope: ["UI redesign"],
-        constraints: ["Preserve existing authentication."],
-        relatedDocuments: "docs/export.md",
-        relatedIssues: "#12",
-        relatedDecisions: "PDR-0003",
-        openQuestions: ["Should the endpoint support JSON?"]
+        requestText: ["Add a stable export endpoint."]
       })
     );
 
     assert.equal(result.status, 0, result.output);
     assert.match(result.output, /Created CR-0013/);
+    assert.doesNotMatch(
+      result.output,
+      /Background and motivation|Expected outcome|Business or user impact|In scope|Open questions/
+    );
 
     const filename = "CR-0013-add-cafe-export-api.md";
     const requestPath = join(
@@ -228,16 +212,11 @@ years:
     assert.equal(metadata.title, "Add Café Export API");
     assert.equal(metadata.status, "open");
     assert.equal(metadata.version, 1);
-    assert.equal(metadata.requested_by, "Morgan");
-    assert.equal(metadata.priority, "high");
+    assert.equal(metadata.created_by, "Morgan");
     assert.equal(metadata.type, "enhancement");
-    assert.equal(metadata.created_at, metadata.updated_at);
+    assert.deepEqual(metadata.related_artifacts, []);
     assert.match(request, /Add a stable export endpoint\./);
-    assert.match(request, /Customers currently export records manually\./);
-    assert.match(request, /CSV endpoint/);
-    assert.match(request, /UI redesign/);
-    assert.match(request, /docs\/export\.md/);
-    assert.match(request, /Should the endpoint support JSON\?/);
+    assert.doesNotMatch(request, /Customers currently export records manually/);
     assert.doesNotMatch(request, /\{\{[a-z_]+\}\}/);
 
     const rootIndex = parse(

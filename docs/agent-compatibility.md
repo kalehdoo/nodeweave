@@ -2,13 +2,13 @@
 
 ## Purpose
 
-NodeWeave defines one SDLC methodology that can be used through different AI coding agents. Agent compatibility is handled through thin adapters that connect each agent to the same project rules, canonical skills, and artifact workflow.
+codesdlc defines one SDLC methodology that can be used through different AI coding agents. Agent compatibility is handled through thin adapters that connect each agent to the same project rules, canonical skills, and artifact workflow.
 
 The methodology and artifacts belong to the project. They must remain usable if the team changes its agent, model, or provider.
 
 ## Compatibility model
 
-NodeWeave separates agent-independent content from agent-specific integration.
+codesdlc separates agent-independent content from agent-specific integration.
 
 | Layer | Responsibility | Agent-specific? |
 |---|---|---|
@@ -18,16 +18,16 @@ NodeWeave separates agent-independent content from agent-specific integration.
 | Adapter | Entry-point instructions and skill installation layout | Yes |
 | CLI | Installation, validation, updates, and diagnostics | Usually no; detects supported agents |
 
-An adapter should explain how the agent discovers and applies NodeWeave. It should not redefine the lifecycle or maintain a separate copy of the methodology.
+An adapter should explain how the agent discovers and applies codesdlc. It should not redefine the lifecycle or maintain a separate copy of the methodology.
 
 ## Canonical source and installed copies
 
-Canonical skills live in NodeWeave's `skills/` directory. The installer places copies in the directories expected by the selected agent.
+Canonical skills live in codesdlc's `skills/` directory. The installer places copies in the directories expected by the selected agent.
 
 For example:
 
 ```text
-nodeweave/
+codesdlc/
 └── skills/
     └── change-discovery/
         └── SKILL.md
@@ -45,17 +45,17 @@ target-project/
 
 Use copies as the default installation method. Copies are more portable than symlinks and work better across operating systems, development environments, and hosted workspaces.
 
-The installer should record the NodeWeave version and installed skill manifest so that `nodeweave update` can identify managed files. It must not overwrite user-modified files without first explaining the difference and obtaining permission.
+The installer records an installed-file manifest and content hashes. Re-running `codesdlc init` can refresh unchanged managed adapter and skill files; user-modified and untracked files are preserved and reported as conflicts. No automatic merge or overwrite of user changes is performed.
 
 ## Project instruction entry points
 
-Some agents discover project instructions through conventional files. NodeWeave may install or integrate these entry points:
+Some agents discover project instructions through conventional files. codesdlc may install or integrate these entry points:
 
 - `AGENTS.md` for agents that support this convention.
 - `CLAUDE.md` for Claude Code.
 - Other agent-specific files when supported and documented.
 
-The entry point should be short. It should direct the agent to the project's authoritative rules, NodeWeave configuration, lifecycle, and installed skills.
+The entry point should be short. It should direct the agent to the project's authoritative rules, codesdlc configuration, lifecycle, and installed skills.
 
 Do not assume that every agent reads `AGENTS.md`. Each adapter must document the actual discovery mechanism and supported behavior for that agent.
 
@@ -63,7 +63,7 @@ If an entry-point file already exists:
 
 1. Read it before proposing changes.
 2. Preserve existing instructions.
-3. Offer a clearly marked NodeWeave section or a separate integration file.
+3. Offer a clearly marked codesdlc section or a separate integration file.
 4. Show the proposed change.
 5. Obtain permission before modifying the existing file.
 
@@ -104,7 +104,7 @@ Where supported, `CLAUDE.md` may reference or import shared project instructions
 
 ## Multiple agents in one project
 
-A project may use one agent for implementation and another for review. NodeWeave should support this without creating separate SDLC records or competing sources of truth.
+A project may use one agent for implementation and another for review. codesdlc should support this without creating separate SDLC records or competing sources of truth.
 
 The configuration may identify:
 
@@ -125,12 +125,12 @@ The CLI should:
 3. Let the user select agents.
 4. Install canonical skills into the selected agent locations.
 5. Create or propose project instruction entry points.
-6. Record the installed NodeWeave version and managed-file manifest.
+6. Record the installed codesdlc version and managed-file manifest.
 7. Report skipped files, conflicts, and unsupported features.
 
 Updates should compare the installed files with the canonical versions. If a managed file has been modified locally, preserve the local copy and offer a diff or an explicit merge path.
 
-Uninstalling NodeWeave should remove only files that the installer can identify as NodeWeave-managed and that the user has approved for removal. It must not delete project artifacts or user-authored instructions.
+Uninstalling codesdlc should remove only files that the installer can identify as codesdlc-managed and that the user has approved for removal. It must not delete project artifacts or user-authored instructions.
 
 ## Compatibility testing
 
@@ -148,4 +148,4 @@ List the tested agent and version in release notes or compatibility documentatio
 
 ## Design rule
 
-NodeWeave owns the process. Agents provide the execution environment. An adapter connects the two; it must not become a second implementation of the methodology.
+codesdlc owns the process. Agents provide the execution environment. An adapter connects the two; it must not become a second implementation of the methodology.

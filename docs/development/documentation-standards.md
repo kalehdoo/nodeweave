@@ -2,9 +2,9 @@
 
 ## Purpose
 
-NodeWeave documentation should help a developer understand, use, review, and maintain the framework without needing access to the conversation or context that produced it.
+codesdlc documentation should help a developer understand, use, review, and maintain the framework without needing access to the conversation or context that produced it.
 
-Write for a technically capable reader who may be new to NodeWeave.
+Write for a technically capable reader who may be new to codesdlc.
 
 ## Writing style
 
